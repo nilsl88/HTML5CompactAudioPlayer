@@ -360,6 +360,8 @@ export class MediaController {
     try { this.audio.volume = this.volume; } catch {}
   }
   position() { return this.loaded && !this.audio.seeking && Number.isFinite(this.audio.currentTime) ? this.audio.currentTime : this.desiredTime; }
+  // Until a seek succeeds, currentTime still belongs to the old listening position.
+  resumePosition() { return this.pendingSeek ? this.desiredTime : this.position(); }
   duration() { return Number.isFinite(this.audio.duration) && this.audio.duration > 0 ? this.audio.duration : 0; }
   get canPause() {
     if (!this.playbackIntent) return false;

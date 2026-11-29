@@ -1,6 +1,51 @@
 import { scanSources } from "./availability.js?v=25";
 import { buildSources } from "./source-selection.js?v=25";
 
+class BookSources {
+  constructor(languages, audio, cache) {
+    this.languages = languages;
+    this.audio = audio;
+    this.cache = cache;
+    this.byLanguage = new Map();
+    this.played = new Set();
+  }
+
+  keys() { return Object.keys(this.languages); }
+
+  get(code) {
+    if (this.byLanguage.has(code)) return this.byLanguage.get(code);
+    if (!Object.hasOwn(this.languages, code)) return [];
+    const sources = buildSources(this.languages[code], this.audio);
+    for (const source of sources) {
+      if (!this.played.has(source.url) && this.cache.hasPlayed(source.url)) this.confirmAvailable(source.url);
+      source.availability = this.played.has(source.url) ? "available" : this.cache.readProbe(code, source.id, source.url);
+    }
+    this.byLanguage.set(code, sources);
+    return sources;
+  }
+
+  confirmAvailable(url) {
+    if (this.played.has(url)) return;
+    this.played.add(url);
+    for (const sources of this.byLanguage.values()) {
+      for (const source of sources) if (source.url === url) source.availability = "available";
+    }
+  }
+
+  recordPlayback(language, source) {
+    this.cache.recordPlayback(source.url, language, source.id);
+    this.confirmAvailable(source.url);
+  }
+
+  recordProbe(language, source, availability) {
+    this.cache.recordProbe(language, source.id, availability, source.url);
+    if (this.played.has(source.url)) return false;
+    if (this.cache.hasPlayed(source.url)) this.confirmAvailable(source.url);
+    else source.availability = availability;
+    return true;
+  }
+}
+
 export class AvailabilitySession {
   constructor({ window, fetchImpl, isOnline, openCache, onChange, onError }) {
     this.window = window;
@@ -10,45 +55,22 @@ export class AvailabilitySession {
     this.onChange = onChange;
     this.onError = onError;
     this.pendingProbes = new Map();
-    this.played = new Set();
     this.selectLanguage("");
   }
 
   prepareBook(book, audio) {
-    const cache = this.openCache(book.id, book.cacheVersion);
-    const played = new Set();
-    const sources = new Map();
-    for (const language of Object.values(book.languages)) {
-      const variants = buildSources(language, audio);
-      for (const source of variants) {
-        if (cache.hasPlayed(source.url)) played.add(source.url);
-        source.availability = played.has(source.url) ? "available" : cache.readProbe(language.code, source.id, source.url);
-      }
-      sources.set(language.code, variants);
-    }
-    return { cache, sources, played };
+    return new BookSources(book.languages, audio, this.openCache(book.id, book.cacheVersion));
   }
 
-  setBook({ cache, sources, played }) {
+  setBook(sources) {
     this.selectLanguage("");
     this.pendingProbes.clear();
-    this.cache = cache;
     this.sources = sources;
-    this.played = played;
   }
 
   markPlayed(source) {
     if (!this.language || !source) return;
-    this.cache.recordPlayback(source.url, this.language, source.id);
-    if (this.played.has(source.url)) return;
-    this.confirmAvailable(source.url);
-  }
-
-  confirmAvailable(url) {
-    this.played.add(url);
-    for (const variants of this.sources.values()) {
-      for (const candidate of variants) if (candidate.url === url) candidate.availability = "available";
-    }
+    this.sources.recordPlayback(this.language, source);
   }
 
   cancel() {
@@ -105,20 +127,17 @@ export class AvailabilitySession {
     this.controller = controller;
     const language = this.language;
     const pending = this.pendingProbes.get(language);
-    const sources = this.sources.get(language).filter((source) => !this.played.has(source.url) && (!pending || pending.has(source.id)));
+    const bookSources = this.sources;
+    const sources = bookSources.get(language).filter((source) => !bookSources.played.has(source.url) && (!pending || pending.has(source.id)));
     try {
       const results = await scanSources(sources, {
         signal: controller.signal, fetchImpl: this.fetchImpl,
         onResult: (result, index) => {
-          this.cache.recordProbe(language, result.id, result.availability, result.url);
-          if (this.played.has(result.url)) return;
-          if (this.cache.hasPlayed(result.url)) this.confirmAvailable(result.url);
-          else sources[index].availability = result.availability;
-          this.onChange();
+          if (bookSources.recordProbe(language, sources[index], result.availability)) this.onChange();
         },
       });
       if (!controller.signal.aborted) {
-        const unresolved = results.filter((source) => source.availability === "unknown" && !this.played.has(source.url));
+        const unresolved = results.filter((source) => source.availability === "unknown" && !bookSources.played.has(source.url));
         this.pendingProbes.set(language, new Set(unresolved.map((source) => source.id)));
       }
     } catch (error) {

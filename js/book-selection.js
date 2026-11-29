@@ -1,6 +1,6 @@
 import { chooseDefaultSource } from "./source-selection.js?v=25";
 import { matchAudioLanguage } from "./config.js?v=25";
-import { matchesDownloadedSource, sameOfflineBook } from "./offline-selection.js?v=25";
+import { matchesDownloadLanguage, matchesDownloadedSource, sameOfflineBook } from "./offline-selection.js?v=25";
 
 function preferredSource(sources, id) {
   return sources.find((source) => source.url && source.id === id && source.availability !== "missing") || chooseDefaultSource(sources);
@@ -14,7 +14,7 @@ export class BookSelection {
     const offline = sameOfflineBook(downloaded, { episodeId: bookId, configBookId: book.id, cacheVersion: book.cacheVersion })
       ? downloaded : null;
     const codes = [...sources.keys()];
-    const downloadedCodes = offline ? codes.filter((code) =>
+    const downloadedCodes = offline ? codes.filter((code) => matchesDownloadLanguage(offline, code) &&
       sources.get(code).some((source) => matchesDownloadedSource(offline, code, source))) : [];
     this.languageCode = matchAudioLanguage([offline?.languageTag || offline?.languageCode], downloadedCodes, book.defaultLanguage)
       || matchAudioLanguage([preferences.language, ...browserLanguages], codes, book.defaultLanguage)

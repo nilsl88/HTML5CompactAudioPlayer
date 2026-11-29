@@ -76,6 +76,33 @@ test("two definitive missing responses mark a source missing", async () => {
   assert.equal(await probeUrl("https://example.test/audio", { fetchImpl: async () => response(404) }), "missing");
 });
 
+test("a language reads its source evidence on first selection and reuses it on return", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const book = { id: "book", defaultLanguage: "en", languages: {
+    en: { sources: { mp3: { 128: "en.mp3" } } },
+    da: { sources: { mp3: { 128: "da-high.mp3", 64: "da-low.mp3" } } },
+  } };
+  const saved = new Map();
+  const reads = t.mock.method(saved, "get").mock;
+  const probeReads = (language) => reads.calls.filter(({ arguments: [key] }) => key.includes(`:probe:${language}:`)).length;
+  const { elements, audio, storage } = await openPlayerPage(book, assert.fail, saved);
+  const englishReads = probeReads("en");
+  assert.ok(englishReads > 0);
+  assert.equal(probeReads("da"), 0);
+
+  // Another tab checked the Danish file while the listener was using English.
+  storage.availabilityCache(book.id, 1).recordProbe("da", "mp3-128", "missing", "https://example.test/media/book/da-high.mp3");
+  const select = elements.get("langSelect");
+  select.value = "da";
+  select.dispatchEvent(new Event("change"));
+  assert.ok(probeReads("da") > 0);
+  assert.equal(elements.get("qualitySelect").children.find((option) => option.selected).value, "mp3-64");
+  select.value = "en";
+  select.dispatchEvent(new Event("change"));
+  assert.equal(probeReads("en"), englishReads);
+  assert.ok(!audio.src);
+});
+
 test("reopening Options retries only sources left unresolved by an earlier scan", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const book = { id: "book", defaultLanguage: "en", languages: { en: {
