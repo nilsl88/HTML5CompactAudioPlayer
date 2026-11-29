@@ -361,9 +361,9 @@ export function startPlayer({ window, storage, fetchImpl }) {
   }
 
   function applyBookConfig(id, loaded, previousSelection) {
-    const prepared = availability.prepareBook(loaded.book, els.audio);
+    const sources = availability.prepareBook(loaded.book, els.audio);
     const next = new BookSelection({
-      bookId: id, book: loaded.book, sources: prepared.sources,
+      bookId: id, book: loaded.book, sources,
       preferences: previousSelection
         ? { language: previousSelection.languageCode, quality: previousSelection.preferredId }
         : storage.readBookSelection(id),
@@ -372,12 +372,12 @@ export function startPlayer({ window, storage, fetchImpl }) {
     });
     progress.flush();
     const position = previousSelection?.languageCode === next.languageCode
-      ? media.position()
+      ? media.resumePosition()
       : storage.getProgress(id, next.languageCode);
     if (!previousSelection || sleep.mode === "chapter") sleep.cancel(true);
     book = loaded.book;
     bookSelection = next;
-    availability.setBook(prepared);
+    availability.setBook(sources);
     seekControl.lock();
     resetChapters(book, next.languageCode, next.source);
     void media.setSelection(next.sources, next.source.id, position, false);
@@ -762,7 +762,7 @@ export function startPlayer({ window, storage, fetchImpl }) {
       showToast(t("sourceExhausted"), "error");
       return;
     }
-    const position = media.position();
+    const position = media.resumePosition();
     progress.flush();
     sleep.cancel(true);
     const shouldPlay = media.playbackIntent;
@@ -776,7 +776,7 @@ export function startPlayer({ window, storage, fetchImpl }) {
     renderOfflineUi();
   }
 
-  async function changeQuality(nextId) {
+  function changeQuality(nextId) {
     if (!isOnline()) {
       setSelectValue(els.qualitySelect, bookSelection.source.id);
       showToast(t("offlineSelectionLocked"), "warning", 5000, "offline-selection");
@@ -784,9 +784,7 @@ export function startPlayer({ window, storage, fetchImpl }) {
     }
     const selected = bookSelection.selectQuality(nextId);
     if (!selected) return;
-    const position = media.position();
-    const shouldPlay = media.playbackIntent;
-    await media.setSelection(bookSelection.sources, selected.id, position, shouldPlay);
+    void media.setSelection(bookSelection.sources, selected.id, media.resumePosition(), media.playbackIntent);
   }
 
   function updateMediaSessionMetadata() {
@@ -897,7 +895,7 @@ export function startPlayer({ window, storage, fetchImpl }) {
   document.addEventListener("click", (event) => {
     if (event.target.closest?.("dialog")) return;
     closeSelectOutside(event.target);
-    if (!els.player.contains(event.target)) closeAllPanels();
+    if (!event.composedPath().includes(els.player)) closeAllPanels();
   });
   document.addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.target.closest?.("dialog")) return;

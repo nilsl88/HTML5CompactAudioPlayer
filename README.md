@@ -310,11 +310,15 @@ Set `chapterSource` to `embedded` for QuickTime or Nero chapters in the selected
 
 Audio loads when you press Play. The player prefers Opus, then AAC, then MP3, based on browser support. If a source fails, it tries another configured source and keeps the listening position when possible. Availability checks help order those attempts. The quality menu shows the current codec's bitrates by default. Set `debug.showAllQualities` to see the others.
 
+The player checks codec support and reads saved availability when it first needs a recording in a given language. Switching back to that language reuses its sources. If a quality or language change interrupts a pending seek, the next recording resumes at the requested position once its metadata arrives.
+
 ## Offline downloads
 
 In **Options**, choose **Download for offline use** to save the current book, language, and quality. Offline downloads need HTTPS (or localhost), browser storage and service-worker support, and same-origin audio served with byte ranges. The server must return `206 Partial Content` with a valid `Content-Range` and total size.
 
 The player keeps one completed download and one unfinished download. It uses the network first while online and falls back to a saved copy that matches the selection. The completed book remains available while a replacement downloads. **Resume download** reuses intact audio when the server confirms the same version. **Cancel** discards the unfinished copy, and **Remove download** deletes the saved book.
+
+On a static host that redirects `index.html` to the player directory, an offline reload uses the cached directory page.
 
 Keep the page open during the transfer. A browser can evict downloaded files or limit storage in private browsing. If a book needs only its configuration again, use **Restore book configuration** in Options.
 
@@ -349,5 +353,14 @@ node --test tests/*.test.mjs
 ```
 
 Run `python3 tests/test_make_chapters.py` for the chapter generator. It needs `ffmpeg` and `ffprobe`. See [the verification checklist](AGENTS.md#verification-checklist) for checks related to specific changes.
+
+To compare two revisions, serve them on separate localhost ports with byte-range support and the same `media/` directory. For the bundled four-language book, include a playable `media/episode-001/en/audio-256k.webm`. Run the benchmark in a Python environment with Playwright installed.
+
+```sh
+python -m playwright install chromium firefox webkit
+python tools/measure-playback.py http://localhost:8080/ --compare http://localhost:8081/
+```
+
+The benchmark alternates the two sites over 15 runs per site and browser. Each visit starts with empty browser storage and the service worker blocked. It counts `canPlayType()` calls and storage reads of per-source availability records until Play is enabled, then measures the time from clicking Play to the first `playing` event. The output includes the audio URL so you can check that both sites played the same file.
 
 Before release, check playback, seeking, and offline reload with real audio on desktop browsers, iPhone and iPad Safari, and Android. Check the controls with a keyboard and on a narrow screen.

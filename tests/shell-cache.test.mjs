@@ -785,6 +785,26 @@ test("canceling a cover request stops its pending saved cover fallback", async (
   assert.equal(matches, 0);
 });
 
+test("offline navigation uses the cached directory page when the host redirects index.html", async () => {
+  const { context, scope } = createWorker();
+  const directory = scope + `?v=${version}`;
+  const redirected = new Response(page(version));
+  Object.defineProperty(redirected, "redirected", { value: true });
+  const urls = [];
+  context.caches.open = async () => ({
+    match(url) {
+      urls.push(url);
+      return url === directory ? new Response(page(version)) : redirected;
+    },
+  });
+  const navigation = new Request(scope + "?episode=one");
+  Object.defineProperty(navigation, "mode", { value: "navigate" });
+  const response = await context.cachedShell(navigation);
+  assert.equal(response.redirected, false);
+  assert.equal(await response.text(), page(version));
+  assert.deepEqual(urls, [scope + `index.html?v=${version}`, directory]);
+});
+
 test("the extracted release handler serves the installed source shell", async () => {
   const { context, handlers, scope } = createWorker();
   await dispatch(handlers, "install");

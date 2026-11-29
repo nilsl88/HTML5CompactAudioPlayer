@@ -5,7 +5,7 @@ import "./offline-manifest.js?v=25";
 
 const { validManifest } = globalThis.CompactPlayerOfflineManifest;
 
-function matchesDownloadLanguage(manifest, code) {
+export function matchesDownloadLanguage(manifest, code) {
   if (manifest.languageTag) return manifest.languageTag === code;
   return manifest.languageCode === code || manifest.languageCode === normalizeLanguageTag(code);
 }

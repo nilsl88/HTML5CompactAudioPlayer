@@ -40,7 +40,9 @@ function createShellRelease({
     if (request.mode === "navigate" && PLAYER_PAGES.has(new URL(request.url).pathname)) {
       if (SHELL_RELEASE) return cachedReleasePage(shell, signal);
       const installed = await matchResponse(() => shell.match(scopeUrl(`index.html?v=${SHELL_VERSION.slice(1)}`)), signal);
-      if (installed || signal?.aborted) return installed;
+      if (signal?.aborted || (installed && !installed.redirected)) return installed;
+      // A host can redirect index.html to the directory. Navigation needs the direct response.
+      cancelResponseBody(installed?.body);
       return matchResponse(() => shell.match(scopeUrl(`./?v=${SHELL_VERSION.slice(1)}`)), signal);
     }
     return matchResponse(() => shell.match(request), signal);

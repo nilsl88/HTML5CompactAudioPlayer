@@ -284,7 +284,7 @@ test("regional recordings keep separate identities and reopen saved and download
   assert.equal(sameOfflineSelection({ ...legacy, languageTag: "en" }, selected), false);
 });
 
-test("a download only overrides book preferences when its edition and source match", () => {
+test("a download only overrides book preferences when its edition and source match", (t) => {
   const root = "https://example.test/";
   const book = normalizeBook({ id: "edition", defaultLanguage: "en", languages: {
     en: { sources: { mp3: { 64: "english.mp3" } } }, da: { sources: { mp3: { 64: "danish.mp3" } } },
@@ -294,7 +294,9 @@ test("a download only overrides book preferences when its edition and source mat
     cacheVersion: 1, sourceId: "mp3-64", sourceUrl: `${root}danish.mp3` };
   const select = (downloaded) => new BookSelection({ bookId: "catalog", book, sources, downloaded,
     preferences: { language: "en" }, browserLanguages: ["en"], saveSelection: assert.fail });
+  const reads = t.mock.method(sources, "get").mock;
   assert.equal(select(download).languageCode, "da");
+  assert.ok(reads.calls.every((call) => call.arguments[0] === "da"));
   assert.equal(select({ ...download, configBookId: "different-edition" }).languageCode, "en");
   assert.equal(select({ ...download, sourceUrl: `${root}retired.mp3` }).languageCode, "en");
 });
@@ -559,6 +561,24 @@ test("changing playback speed in another tab preserves the chosen theme", async 
   assert.equal(prefs.playbackRate, 1.5);
   assert.equal(prefs.theme, "dark");
   assert.equal(prefs.volume, 0.4);
+});
+
+test("a click on a replaced option keeps Options open while an outside click dismisses it", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { document, elements } = await openPlayerPage(book, assert.fail);
+  const player = elements.get("player");
+  const panel = elements.get("optionsPanel");
+  elements.get("optionsBtn").dispatchEvent(new Event("click"));
+  const option = new Element();
+  // The select has replaced its buttons by the time the click bubbles to the document.
+  player.contains = () => false;
+  const click = new Event("click", { bubbles: true });
+  Object.defineProperty(click, "target", { value: option });
+  click.composedPath = () => [option, panel, player, document];
+  document.dispatchEvent(click);
+  assert.equal(panel.hidden, false);
+  document.dispatchEvent(new Event("click"));
+  assert.equal(panel.hidden, true);
 });
 
 test("custom selects commit a keyboard choice and restore focus on Escape", () => {
@@ -1028,6 +1048,49 @@ test("a queued position preserves a subsequent quality selection", async (t) => 
   assert.equal(saved.readBook(book.id).quality, "aac-64");
   assert.equal(saved.getProgress(book.id, "en"), 20);
 });
+
+for (const switchTo of ["quality", "language"]) {
+  test(`a second ${switchTo} selection keeps a seek the first quality could not apply`, async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const warning = t.mock.method(console, "warn", () => {});
+    const page = await openPlayerPage({ ...book, languages: {
+      en: { sources: { aac: { 128: "high.m4a", 96: "middle.m4a", 64: "low.m4a" } } },
+      da: { sources: { aac: { 64: "danish.m4a" } } },
+    } }, assert.fail);
+    queueListeningPosition(page);
+    const { audio, elements, storage } = page;
+    const pending = deferred();
+    audio.play = () => audio.src.endsWith("middle.m4a") ? pending.promise : Promise.resolve();
+    let position = audio.currentTime;
+    audio.load = () => { position = 0; };
+    Object.defineProperty(audio, "currentTime", {
+      get: () => position,
+      set(value) {
+        if (audio.src.endsWith("middle.m4a")) throw new DOMException("Seek unavailable", "InvalidStateError");
+        position = value;
+      },
+    });
+    function choose(selectId, value) {
+      const select = elements.get(selectId);
+      select.value = value;
+      select.dispatchEvent(new Event("change"));
+      audio.dispatchEvent(new Event("loadedmetadata"));
+    }
+    choose("qualitySelect", "aac-96");
+    assert.equal(warning.mock.callCount(), 1);
+    if (switchTo === "quality") choose("qualitySelect", "aac-64");
+    else choose("langSelect", "da");
+    audio.dispatchEvent(new Event("playing"));
+    pending.reject(new DOMException("Superseded", "NotSupportedError"));
+    await settle();
+    assert.ok(audio.src.endsWith(switchTo === "quality" ? "/low.m4a" : "/danish.m4a"));
+    assert.equal(elements.get("playPauseBtn").getAttribute("aria-label"), "Pause");
+    assert.equal(storage.readBookSelection(book.id).quality, "aac-64");
+    assert.equal(audio.currentTime, 20);
+    page.window.dispatchEvent(new Event("pagehide"));
+    assert.equal(storage.getProgress(book.id, switchTo === "quality" ? "en" : "da"), 20);
+  });
+}
 
 test("only a playing fallback changes the quality restored on the next visit", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
