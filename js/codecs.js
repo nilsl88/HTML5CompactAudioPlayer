@@ -8,8 +8,8 @@ export const AAC_MIME_TYPES = [
   "audio/mp4",
 ];
 
-const qualityLabels = [[256, "qPremium"], [128, "qHigh"], [96, "qLow"], [0, "qUltraLow"]];
-const legacyLabels = [[128, "qLegacyFair"], [96, "qLegacyLow"], [0, "qLegacyUltraLow"]];
+const qualityLabels = [[256, "qPremium"], [128, "qHigh"], [96, "qNormal"], [0, "qLow"]];
+const legacyLabels = [[128, "qLegacyHigh"], [96, "qLegacyNormal"], [0, "qLegacyUltraLow"]];
 const oggOpus = ['audio/ogg; codecs="opus"'];
 const formats = {
   opus: { mime: ['audio/webm; codecs="opus"'], extensions: { ogg: oggOpus, opus: oggOpus }, labels: qualityLabels },

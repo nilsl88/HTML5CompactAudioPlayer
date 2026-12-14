@@ -308,7 +308,9 @@ Set `chapterSource` to `embedded` for QuickTime or Nero chapters in the selected
 
 ## Source selection and fallback
 
-Audio loads when you press Play. The player prefers Opus, then AAC, then MP3, based on browser support. If a source fails, it tries another configured source and keeps the listening position when possible. Availability checks help order those attempts. The quality menu shows the current codec's bitrates by default. Set `debug.showAllQualities` to see the others.
+Audio loads when you press Play. The player prefers Opus, then AAC, then MP3, based on browser support. If a source fails, it tries another configured source and keeps the listening position when possible. Availability checks help order those attempts.
+
+The quality menu ranks the available bitrates for the current codec. Two choices use Data saver and High. Three choices add Normal, and four or more use Very high for the highest bitrate. A single choice shows its bitrate and codec. Set `debug.showAllQualities` to display all configured codecs with their fixed codec and bitrate labels.
 
 The player checks codec support and reads saved availability when it first needs a recording in a given language. Switching back to that language reuses its sources. If a quality or language change interrupts a pending seek, the next recording resumes at the requested position once its metadata arrives.
 
