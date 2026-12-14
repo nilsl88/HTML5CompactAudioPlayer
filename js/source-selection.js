@@ -1,4 +1,4 @@
-import { CODECS, extensionFromPath, mimeCandidatesFor } from "./codecs.js?v=25";
+import { CODECS, extensionFromPath, mimeCandidatesFor, qualityLabelKey } from "./codecs.js?v=25";
 import { resolveLanguageAsset } from "./config.js?v=25";
 export { AAC_MIME_TYPES, extensionFromPath, mimeFor, mimeCandidatesFor } from "./codecs.js?v=25";
 
@@ -60,6 +60,22 @@ export function visibleSources(sources, showAllCodecs = false, selected = null) 
     if (family.length) return family;
   }
   return eligible.length ? eligible.filter((source) => source.codec === eligible[0].codec) : [];
+}
+
+export function qualityLabelKeys(sources, showTechnical = false) {
+  if (sources.length <= 1) return new Map();
+  if (showTechnical) return new Map(sources.map(({ id, codec, bitrate }) => [id, qualityLabelKey(codec, bitrate)]));
+
+  const bitrates = [...new Set(sources.map(({ bitrate }) => bitrate))].sort((a, b) => a - b);
+  if (bitrates.length <= 1) return new Map();
+  const levels = bitrates.length === 2
+    ? ["qDataSaver", "qLevelHigh"]
+    : ["qDataSaver", "qLevelNormal", "qLevelHigh", "qLevelVeryHigh"].slice(0, bitrates.length);
+  const labelsByBitrate = new Map(bitrates.map((bitrate, rank) => {
+    const level = Math.round(rank * (levels.length - 1) / (bitrates.length - 1));
+    return [bitrate, levels[level]];
+  }));
+  return new Map(sources.map(({ id, bitrate }) => [id, labelsByBitrate.get(bitrate)]));
 }
 
 export function buildFallbackQueue(sources, selectedId) {

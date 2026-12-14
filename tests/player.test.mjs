@@ -1145,6 +1145,38 @@ test("the quality menu follows the codec that plays after fallback", async (t) =
   assert.equal(qualities.children.find((option) => option.selected)?.value, "aac-96");
 });
 
+test("the quality menu and summary adapt when only one audio version can be reached", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const config = { ...book, languages: { en: { sources: { aac: { 64: "missing.m4b", 128: "available.m4b" } } } } };
+  const { elements, ready } = await openPlayerPage(config, (url) => new Response(null, {
+    status: url.endsWith("/available.m4b") ? 200 : 404,
+  }));
+  await ready;
+  const select = elements.get("qualitySelect");
+  const meta = elements.get("bookMeta");
+  const labels = () => select.children.map((option) => option.textContent);
+  assert.deepEqual(labels(), ["High · 128 kb/s · AAC", "Data saver · 64 kb/s · AAC"]);
+  assert.equal(meta.textContent, "en • High");
+
+  elements.get("optionsBtn").dispatchEvent(new Event("click"));
+  await settle();
+  assert.deepEqual(labels(), ["128 kb/s · AAC"]);
+  assert.equal(meta.textContent, "en • 128 kb/s · AAC");
+  assert.equal(select.disabled, true);
+});
+
+test("the technical quality menu uses the fixed labels and keeps the codecs visible", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const config = { ...book, debug: { showAllQualities: true }, languages: { en: { sources: {
+    aac: { 96: "sample.m4b" }, mp3: { 128: "sample.mp3" },
+  } } } };
+  const { elements, ready } = await openPlayerPage(config, assert.fail);
+  await ready;
+  assert.deepEqual(elements.get("qualitySelect").children.map((option) => option.textContent),
+    ["Normal quality · 96 kb/s · AAC", "Legacy High quality · 128 kb/s · MP3"]);
+  assert.equal(elements.get("bookMeta").textContent, "en • Normal quality");
+});
+
 test("a new chapter edition revalidates a still-fresh HTTP response before saving WebVTT", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const saved = new Map();
@@ -1647,7 +1679,7 @@ test("Previous follows the displayed chapter after an overlapping cue ends", asy
   for (const [position, title, target] of [[12, "Opening", 0], [9, "Note", 5], [7, "Note", 0], [51, "", 40]]) {
     audio.currentTime = position;
     audio.dispatchEvent(new Event("timeupdate"));
-    assert.equal(elements.get("bookMeta").textContent, ["en", "Low quality", title].filter(Boolean).join(" • "));
+    assert.equal(elements.get("bookMeta").textContent, ["en", "96 kb/s · AAC", title].filter(Boolean).join(" • "));
     elements.get("prevChapterBtn").dispatchEvent(new Event("click"));
     await settle();
     assert.equal(audio.currentTime, target, "Previous at " + position);
@@ -1666,7 +1698,7 @@ test("chapter gaps clear the active title and still allow previous-chapter navig
   for (const [position, title] of [[5, "Introduction"], [10, ""], [15, ""], [20, "Finale"], [30, ""]]) {
     audio.currentTime = position;
     audio.dispatchEvent(new Event("timeupdate"));
-    assert.equal(elements.get("bookMeta").textContent, ["en", "Low quality", title].filter(Boolean).join(" • "));
+    assert.equal(elements.get("bookMeta").textContent, ["en", "96 kb/s · AAC", title].filter(Boolean).join(" • "));
   }
   audio.currentTime = 15;
   audio.dispatchEvent(new Event("timeupdate"));

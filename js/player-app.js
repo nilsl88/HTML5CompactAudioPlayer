@@ -3,7 +3,7 @@ import { BookSelection } from "./book-selection.js?v=25";
 import { BookSession } from "./book-session.js?v=25";
 import { AvailabilitySession } from "./availability-session.js?v=25";
 import { createCustomSelects } from "./custom-select.js?v=25";
-import { isMp4Audio, qualityLabelKey } from "./codecs.js?v=25";
+import { isMp4Audio } from "./codecs.js?v=25";
 import { createChapterPanel } from "./chapter-panel.js?v=25";
 import { ChapterSession } from "./chapter-session.js?v=25";
 import { localizedValue, resolveCover } from "./config.js?v=25";
@@ -13,7 +13,7 @@ import { MediaController } from "./media-controller.js?v=25";
 import { createCoverView } from "./cover.js?v=25";
 import { createOfflinePanel } from "./offline-panel.js?v=25";
 import { OfflineDownloadError, OfflineManager } from "./offline.js?v=25";
-import { visibleSources } from "./source-selection.js?v=25";
+import { qualityLabelKeys, visibleSources } from "./source-selection.js?v=25";
 import { SKIP_INTERVALS, skipInterval } from "./preferences.js?v=25";
 import { ProgressWriter } from "./progress-writer.js?v=25";
 import { createResetDialog } from "./reset-dialog.js?v=25";
@@ -89,7 +89,10 @@ export function startPlayer({ window, storage, fetchImpl }) {
   const availability = new AvailabilitySession({
     window, fetchImpl, isOnline,
     openCache: storage.availabilityCache.bind(storage),
-    onChange: populateQualitySelect,
+    onChange() {
+      populateQualitySelect();
+      if (media.state !== "error") updateMeta();
+    },
     onError: (error) => reportError("availability scan", error),
   });
   const chapterPanel = createChapterPanel({
@@ -232,10 +235,13 @@ export function startPlayer({ window, storage, fetchImpl }) {
     return localizedValue(book?.title, bookSelection?.languageCode, book?.id || t("audio"));
   }
 
-  function sourceLabel(source, includeDetails = true) {
+  function sourceLabel(source, { includeDetails = false, labels } = {}) {
     if (!source) return "";
-    const quality = t(qualityLabelKey(source.codec, source.bitrate));
-    return includeDetails ? `${quality} · ${source.bitrate} kb/s · ${source.codec.toUpperCase()}` : quality;
+    const keys = labels ?? qualityLabelKeys(qualityOptionsForCurrentLanguage(), book.debug.showAllQualities);
+    const key = keys.get(source.id);
+    if (key && !includeDetails) return t(key);
+    const details = `${source.bitrate} kb/s · ${source.codec.toUpperCase()}`;
+    return key ? `${t(key)} · ${details}` : details;
   }
 
   function currentOfflineSelection() {
@@ -251,7 +257,7 @@ export function startPlayer({ window, storage, fetchImpl }) {
       languageCode: bookSelection.languageCode,
       languageLabel: language.label || bookSelection.languageCode,
       sourceId: source.id,
-      sourceLabel: sourceLabel(source, true),
+      sourceLabel: sourceLabel(source, { includeDetails: true }),
       sourceUrl: source.url,
       mime: source.mime,
       cacheVersion: book.cacheVersion,
@@ -284,7 +290,7 @@ export function startPlayer({ window, storage, fetchImpl }) {
     const language = book?.languages?.[bookSelection.languageCode];
     const source = bookSelection?.source;
     const chapterTitle = chapters.activeTitle;
-    setMeta([language?.label || bookSelection?.languageCode, sourceLabel(source, false), chapterTitle].filter(Boolean).join(" • "));
+    setMeta([language?.label || bookSelection?.languageCode, sourceLabel(source), chapterTitle].filter(Boolean).join(" • "));
   }
 
   const { optionsFrom, selectWithArrow, selectFocusTarget, setSelectValue, updateOptionLabel, closeAllCustomSelects,
@@ -321,7 +327,9 @@ export function startPlayer({ window, storage, fetchImpl }) {
 
   function populateQualitySelect() {
     const visible = qualityOptionsForCurrentLanguage();
-    optionsFrom(els.qualitySelect, visible.map((source) => ({ ...source, value: source.id })), bookSelection.source.id, (source) => book.debug.showAllQualities ? sourceLabel(source, true) : sourceLabel(source, false));
+    const labels = qualityLabelKeys(visible, book.debug.showAllQualities);
+    optionsFrom(els.qualitySelect, visible.map((source) => ({ ...source, value: source.id })), bookSelection.source.id,
+      (source) => sourceLabel(source, { labels, includeDetails: true }));
     els.qualitySelect.disabled = uiBusy || !isOnline() || visible.length <= 1;
     syncCustomSelect(els.qualitySelect);
   }
