@@ -1155,17 +1155,17 @@ test("the quality menu and summary adapt when only one audio version can be reac
   const select = elements.get("qualitySelect");
   const meta = elements.get("bookMeta");
   const labels = () => select.children.map((option) => option.textContent);
-  assert.deepEqual(labels(), ["High · 128 kb/s · AAC", "Data saver · 64 kb/s · AAC"]);
+  assert.deepEqual(labels(), ["High", "Data saver"]);
   assert.equal(meta.textContent, "en • High");
 
   elements.get("optionsBtn").dispatchEvent(new Event("click"));
   await settle();
-  assert.deepEqual(labels(), ["128 kb/s · AAC"]);
-  assert.equal(meta.textContent, "en • 128 kb/s · AAC");
+  assert.deepEqual(labels(), ["Normal"]);
+  assert.equal(meta.textContent, "en • Normal");
   assert.equal(select.disabled, true);
 });
 
-test("the technical quality menu uses the fixed labels and keeps the codecs visible", async (t) => {
+test("the technical quality menu shows the fixed label for each codec", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const config = { ...book, debug: { showAllQualities: true }, languages: { en: { sources: {
     aac: { 96: "sample.m4b" }, mp3: { 128: "sample.mp3" },
@@ -1173,7 +1173,7 @@ test("the technical quality menu uses the fixed labels and keeps the codecs visi
   const { elements, ready } = await openPlayerPage(config, assert.fail);
   await ready;
   assert.deepEqual(elements.get("qualitySelect").children.map((option) => option.textContent),
-    ["Normal quality · 96 kb/s · AAC", "Legacy High quality · 128 kb/s · MP3"]);
+    ["Normal quality", "Legacy High quality"]);
   assert.equal(elements.get("bookMeta").textContent, "en • Normal quality");
 });
 
@@ -1679,7 +1679,7 @@ test("Previous follows the displayed chapter after an overlapping cue ends", asy
   for (const [position, title, target] of [[12, "Opening", 0], [9, "Note", 5], [7, "Note", 0], [51, "", 40]]) {
     audio.currentTime = position;
     audio.dispatchEvent(new Event("timeupdate"));
-    assert.equal(elements.get("bookMeta").textContent, ["en", "96 kb/s · AAC", title].filter(Boolean).join(" • "));
+    assert.equal(elements.get("bookMeta").textContent, ["en", "Normal", title].filter(Boolean).join(" • "));
     elements.get("prevChapterBtn").dispatchEvent(new Event("click"));
     await settle();
     assert.equal(audio.currentTime, target, "Previous at " + position);
@@ -1698,7 +1698,7 @@ test("chapter gaps clear the active title and still allow previous-chapter navig
   for (const [position, title] of [[5, "Introduction"], [10, ""], [15, ""], [20, "Finale"], [30, ""]]) {
     audio.currentTime = position;
     audio.dispatchEvent(new Event("timeupdate"));
-    assert.equal(elements.get("bookMeta").textContent, ["en", "96 kb/s · AAC", title].filter(Boolean).join(" • "));
+    assert.equal(elements.get("bookMeta").textContent, ["en", "Normal", title].filter(Boolean).join(" • "));
   }
   audio.currentTime = 15;
   audio.dispatchEvent(new Event("timeupdate"));

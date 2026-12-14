@@ -18,11 +18,16 @@ export function createOfflinePanel(window, { offline, t, getLocale, getSelection
     return `${new Intl.NumberFormat(getLocale(), { maximumFractionDigits: unit > 1 ? 1 : 0 }).format(amount)} ${units[unit]}`;
   }
 
+  function downloadQuality(manifest) {
+    const label = (manifest.sourceLabel || "").replace(/(?:^| · )\d+ kb\/s · (?:AAC|MP3|OPUS)$/, "");
+    return label || t("qLevelNormal");
+  }
+
   function manifestDescription(manifest) {
     return t("offlineSavedOther", {
       book: manifest.episodeTitle || manifest.episodeId,
       language: manifest.languageLabel || manifest.languageCode,
-      quality: manifest.sourceLabel || manifest.sourceId,
+      quality: downloadQuality(manifest),
       size: formatBytes(manifest.totalSize),
     });
   }
@@ -64,7 +69,7 @@ export function createOfflinePanel(window, { offline, t, getLocale, getSelection
       const title = partial.episodeTitle || partial.episodeId;
       const needsConfig = state.stagingStatus === "needs-config";
       const details = needsConfig ? [t("offlineNeedsConfig", { book: title })]
-        : [title, partial.languageLabel || partial.languageCode, partial.sourceLabel || partial.sourceId,
+        : [title, partial.languageLabel || partial.languageCode, downloadQuality(partial),
           formatBytes(partial.totalSize), t("offlinePaused", { percent })];
       if (state.active) details.unshift(manifestDescription(state.active));
       else if (repairMessage) details.unshift(repairMessage);

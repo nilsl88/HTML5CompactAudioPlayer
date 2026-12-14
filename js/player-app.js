@@ -235,13 +235,10 @@ export function startPlayer({ window, storage, fetchImpl }) {
     return localizedValue(book?.title, bookSelection?.languageCode, book?.id || t("audio"));
   }
 
-  function sourceLabel(source, { includeDetails = false, labels } = {}) {
+  function sourceLabel(source, labels) {
     if (!source) return "";
     const keys = labels ?? qualityLabelKeys(qualityOptionsForCurrentLanguage(), book.debug.showAllQualities);
-    const key = keys.get(source.id);
-    if (key && !includeDetails) return t(key);
-    const details = `${source.bitrate} kb/s · ${source.codec.toUpperCase()}`;
-    return key ? `${t(key)} · ${details}` : details;
+    return t(keys.get(source.id) || "qLevelNormal");
   }
 
   function currentOfflineSelection() {
@@ -257,7 +254,7 @@ export function startPlayer({ window, storage, fetchImpl }) {
       languageCode: bookSelection.languageCode,
       languageLabel: language.label || bookSelection.languageCode,
       sourceId: source.id,
-      sourceLabel: sourceLabel(source, { includeDetails: true }),
+      sourceLabel: sourceLabel(source),
       sourceUrl: source.url,
       mime: source.mime,
       cacheVersion: book.cacheVersion,
@@ -329,7 +326,7 @@ export function startPlayer({ window, storage, fetchImpl }) {
     const visible = qualityOptionsForCurrentLanguage();
     const labels = qualityLabelKeys(visible, book.debug.showAllQualities);
     optionsFrom(els.qualitySelect, visible.map((source) => ({ ...source, value: source.id })), bookSelection.source.id,
-      (source) => sourceLabel(source, { labels, includeDetails: true }));
+      (source) => sourceLabel(source, labels));
     els.qualitySelect.disabled = uiBusy || !isOnline() || visible.length <= 1;
     syncCustomSelect(els.qualitySelect);
   }
