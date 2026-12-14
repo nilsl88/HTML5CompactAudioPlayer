@@ -4890,7 +4890,7 @@ test("repairing the saved book preserves the other download's paused percentage"
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const { manager, options, saved, configUrl, config } = await savedBookFixture();
   manager.fetchImpl = rangedFetch(16 * 1024 ** 2, { failSecondChunk: true });
-  await assert.rejects(manager.start({ ...selection(), episodeId: "other", episodeTitle: "Other book" }), /connection lost/);
+  await assert.rejects(manager.start({ ...selection(), episodeId: "other", episodeTitle: "Other book", sourceLabel: "64 kb/s · OPUS" }), /connection lost/);
   await (await options.cacheStorage.open(saved.cacheName)).delete(configUrl);
   const { elements } = await openPlayerPage(config, assert.fail, new Map(), {
     navigator: options.navigatorObject, caches: options.cacheStorage,
@@ -4901,7 +4901,7 @@ test("repairing the saved book preserves the other download's paused percentage"
   const status = await waitForRecord(() => elements.get("offlineStatus").textContent, (text) => text.startsWith("Downloaded:"));
   assert.equal((await manager.readRecord("active")).downloadId, saved.downloadId);
   assert.equal(progress.value, 50);
-  assert.match(status, /Downloaded: Book.*Other book.*paused at 50%/);
+  assert.match(status, /Downloaded: Book.*Other book · English · Normal.*paused at 50%/);
   assert.equal(elements.get("offlineDownloadBtn").textContent, "Resume download");
 });
 
