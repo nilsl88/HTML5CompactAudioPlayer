@@ -1132,7 +1132,9 @@ test("the quality menu follows the codec that plays after fallback", async (t) =
   await ready;
   const qualities = elements.get("qualitySelect");
   const menu = () => qualities.children.map((option) => option.value);
+  const labels = () => qualities.children.map((option) => option.textContent);
   assert.deepEqual(menu(), ["opus-128", "opus-64"]);
+  assert.deepEqual(labels(), ["High quality • OPUS • 128 kb/s", "Low quality • OPUS • 64 kb/s"]);
 
   audio.play = async () => {
     if (audio.src.endsWith(".webm")) throw new DOMException("Cannot decode Opus", "NotSupportedError");
@@ -1142,10 +1144,11 @@ test("the quality menu follows the codec that plays after fallback", async (t) =
   await settle();
   assert.match(audio.src, /high\.m4b$/);
   assert.deepEqual(menu(), ["aac-96", "aac-64"]);
+  assert.deepEqual(labels(), ["Normal quality • AAC • 96 kb/s", "Low quality • AAC • 64 kb/s"]);
   assert.equal(qualities.children.find((option) => option.selected)?.value, "aac-96");
 });
 
-test("the quality menu and summary adapt when only one audio version can be reached", async (t) => {
+test("the quality label stays fixed when only one audio version can be reached", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const config = { ...book, languages: { en: { sources: { aac: { 64: "missing.m4b", 128: "available.m4b" } } } } };
   const { elements, ready } = await openPlayerPage(config, (url) => new Response(null, {
@@ -1155,13 +1158,13 @@ test("the quality menu and summary adapt when only one audio version can be reac
   const select = elements.get("qualitySelect");
   const meta = elements.get("bookMeta");
   const labels = () => select.children.map((option) => option.textContent);
-  assert.deepEqual(labels(), ["High", "Data saver"]);
-  assert.equal(meta.textContent, "en • High");
+  assert.deepEqual(labels(), ["High quality • AAC • 128 kb/s", "Low quality • AAC • 64 kb/s"]);
+  assert.equal(meta.textContent, "en • High quality");
 
   elements.get("optionsBtn").dispatchEvent(new Event("click"));
   await settle();
-  assert.deepEqual(labels(), ["Normal"]);
-  assert.equal(meta.textContent, "en • Normal");
+  assert.deepEqual(labels(), ["High quality • AAC • 128 kb/s"]);
+  assert.equal(meta.textContent, "en • High quality");
   assert.equal(select.disabled, true);
 });
 
@@ -1173,7 +1176,7 @@ test("the technical quality menu shows the fixed label for each codec", async (t
   const { elements, ready } = await openPlayerPage(config, assert.fail);
   await ready;
   assert.deepEqual(elements.get("qualitySelect").children.map((option) => option.textContent),
-    ["Normal quality", "Legacy High quality", "Legacy Normal quality"]);
+    ["Normal quality • AAC • 96 kb/s", "Legacy High quality • MP3 • 160 kb/s", "Legacy Normal quality • MP3 • 128 kb/s"]);
   assert.equal(elements.get("bookMeta").textContent, "en • Normal quality");
 
   const select = elements.get("qualitySelect");
@@ -1182,12 +1185,20 @@ test("the technical quality menu shows the fixed label for each codec", async (t
   assert.equal(elements.get("bookMeta").textContent, "en • Legacy Normal quality");
 });
 
-test("the player summary prefixes the label of a single MP3 version with Legacy", async (t) => {
+test("the player summary and ordinary quality menu use the fixed MP3 bitrate labels", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
-  const config = { ...book, languages: { en: { sources: { mp3: { 64: "sample.mp3" } } } } };
+  const config = { ...book, languages: { en: { sources: { mp3: { 64: "low.mp3", 128: "normal.mp3" } } } } };
   const { elements, ready } = await openPlayerPage(config, assert.fail);
   await ready;
-  assert.equal(elements.get("bookMeta").textContent, "en • Legacy Normal");
+  const select = elements.get("qualitySelect");
+  const meta = elements.get("bookMeta");
+  assert.equal(meta.textContent, "en • Legacy Normal quality");
+  assert.deepEqual(select.children.map((option) => option.textContent),
+    ["Legacy Normal quality • MP3 • 128 kb/s", "Legacy ultra low quality • MP3 • 64 kb/s"]);
+
+  select.value = "mp3-64";
+  select.dispatchEvent(new Event("change"));
+  assert.equal(meta.textContent, "en • Legacy ultra low quality");
 });
 
 test("a new chapter edition revalidates a still-fresh HTTP response before saving WebVTT", async (t) => {
@@ -1692,7 +1703,7 @@ test("Previous follows the displayed chapter after an overlapping cue ends", asy
   for (const [position, title, target] of [[12, "Opening", 0], [9, "Note", 5], [7, "Note", 0], [51, "", 40]]) {
     audio.currentTime = position;
     audio.dispatchEvent(new Event("timeupdate"));
-    assert.equal(elements.get("bookMeta").textContent, ["en", "Normal", title].filter(Boolean).join(" • "));
+    assert.equal(elements.get("bookMeta").textContent, ["en", "Normal quality", title].filter(Boolean).join(" • "));
     elements.get("prevChapterBtn").dispatchEvent(new Event("click"));
     await settle();
     assert.equal(audio.currentTime, target, "Previous at " + position);
@@ -1711,7 +1722,7 @@ test("chapter gaps clear the active title and still allow previous-chapter navig
   for (const [position, title] of [[5, "Introduction"], [10, ""], [15, ""], [20, "Finale"], [30, ""]]) {
     audio.currentTime = position;
     audio.dispatchEvent(new Event("timeupdate"));
-    assert.equal(elements.get("bookMeta").textContent, ["en", "Normal", title].filter(Boolean).join(" • "));
+    assert.equal(elements.get("bookMeta").textContent, ["en", "Normal quality", title].filter(Boolean).join(" • "));
   }
   audio.currentTime = 15;
   audio.dispatchEvent(new Event("timeupdate"));

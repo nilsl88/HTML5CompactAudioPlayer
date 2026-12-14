@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeBook, normalizeLibrary, resolveCover, resolveLanguageAsset } from "../js/config.js?v=25";
-import { buildFallbackQueue, buildSources, chooseDefaultSource, mimeFor, qualityLabelKeys, visibleSources } from "../js/source-selection.js?v=25";
+import { buildFallbackQueue, buildSources, chooseDefaultSource, mimeFor, visibleSources } from "../js/source-selection.js?v=25";
+import { qualityLabelKey } from "../js/codecs.js?v=25";
 import { translateAt } from "../i18n.js?v=25";
 
 test("normalizes the documented book schema without changing paths", () => {
@@ -96,26 +97,16 @@ test("builds MIME evidence and one visible codec family", () => {
   assert.deepEqual(visibleSources(sources).map((source) => source.id), ["opus-128", "opus-96"]);
 });
 
-test("relative quality levels rank the visible bitrates and use every level across a wider range", () => {
-  const sources = [64, 80, 96, 128, 256].map((bitrate) => ({ id: `aac-${bitrate}`, codec: "aac", bitrate }));
-  const labelsFor = (choices) => [...qualityLabelKeys(choices).values()].map((key) => translateAt("da", key));
-  assert.deepEqual(labelsFor(sources.slice(0, 1)), []);
-  assert.deepEqual(labelsFor([sources[4], sources[0]]), ["Høj", "Datasparer"]);
-  assert.deepEqual(labelsFor(sources.slice(0, 3)), ["Datasparer", "Normal", "Høj"]);
-  assert.deepEqual(labelsFor(sources.slice(1)), ["Datasparer", "Normal", "Høj", "Meget høj"]);
-  assert.deepEqual(labelsFor(sources), ["Datasparer", "Normal", "Høj", "Høj", "Meget høj"]);
-});
-
-test("technical quality labels follow the configured bitrate boundaries for each codec", () => {
-  const sources = ["opus", "aac", "mp3"].flatMap((codec) => [95, 96, 127, 128, 159, 160, 255, 256]
-    .map((bitrate) => ({ id: `${codec}-${bitrate}`, codec, bitrate })));
-  const labels = qualityLabelKeys(sources, true);
+test("quality labels follow the fixed bitrate boundaries for each codec", () => {
+  const bitrates = [95, 96, 127, 128, 159, 160, 255, 256];
+  const labelsFor = (codec) => bitrates.map((bitrate) => translateAt("en", qualityLabelKey(codec, bitrate)));
   const shared = ["Low quality", "Normal quality", "Normal quality", "High quality",
     "High quality", "High quality", "High quality", "Premium quality"];
   const legacy = ["Legacy ultra low quality", "Legacy Normal quality", "Legacy Normal quality",
     "Legacy Normal quality", "Legacy Normal quality", "Legacy High quality", "Legacy High quality", "Legacy High quality"];
-  assert.deepEqual([...labels.values()].map((key) => translateAt("en", key)), [...shared, ...shared, ...legacy]);
-  assert.equal(qualityLabelKeys(sources.slice(0, 1), true).size, 0);
+  assert.deepEqual(labelsFor("opus"), shared);
+  assert.deepEqual(labelsFor("aac"), shared);
+  assert.deepEqual(labelsFor("mp3"), legacy);
 });
 
 test("Ogg Opus files with the opus extension use Ogg evidence for selection", () => {
