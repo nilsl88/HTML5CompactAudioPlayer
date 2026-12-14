@@ -9,7 +9,7 @@ export const AAC_MIME_TYPES = [
 ];
 
 const qualityLabels = [[256, "qPremium"], [128, "qHigh"], [96, "qNormal"], [0, "qLow"]];
-const legacyLabels = [[128, "qLegacyHigh"], [96, "qLegacyNormal"], [0, "qLegacyUltraLow"]];
+const legacyLabels = [[160, "qLegacyHigh"], [96, "qLegacyNormal"], [0, "qLegacyUltraLow"]];
 const oggOpus = ['audio/ogg; codecs="opus"'];
 const formats = {
   opus: { mime: ['audio/webm; codecs="opus"'], extensions: { ogg: oggOpus, opus: oggOpus }, labels: qualityLabels },

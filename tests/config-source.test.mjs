@@ -107,12 +107,13 @@ test("relative quality levels rank the visible bitrates and use every level acro
 });
 
 test("technical quality labels follow the configured bitrate boundaries for each codec", () => {
-  const sources = ["opus", "aac", "mp3"].flatMap((codec) => [95, 96, 127, 128, 255, 256]
+  const sources = ["opus", "aac", "mp3"].flatMap((codec) => [95, 96, 127, 128, 159, 160, 255, 256]
     .map((bitrate) => ({ id: `${codec}-${bitrate}`, codec, bitrate })));
   const labels = qualityLabelKeys(sources, true);
-  const shared = ["Low quality", "Normal quality", "Normal quality", "High quality", "High quality", "Premium quality"];
+  const shared = ["Low quality", "Normal quality", "Normal quality", "High quality",
+    "High quality", "High quality", "High quality", "Premium quality"];
   const legacy = ["Legacy ultra low quality", "Legacy Normal quality", "Legacy Normal quality",
-    "Legacy High quality", "Legacy High quality", "Legacy High quality"];
+    "Legacy Normal quality", "Legacy Normal quality", "Legacy High quality", "Legacy High quality", "Legacy High quality"];
   assert.deepEqual([...labels.values()].map((key) => translateAt("en", key)), [...shared, ...shared, ...legacy]);
   assert.equal(qualityLabelKeys(sources.slice(0, 1), true).size, 0);
 });

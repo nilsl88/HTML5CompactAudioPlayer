@@ -286,8 +286,10 @@ export function startPlayer({ window, storage, fetchImpl }) {
   function updateMeta() {
     const language = book?.languages?.[bookSelection.languageCode];
     const source = bookSelection?.source;
+    const label = sourceLabel(source);
+    const quality = source?.codec === "mp3" && !label.startsWith("Legacy ") ? `Legacy ${label}` : label;
     const chapterTitle = chapters.activeTitle;
-    setMeta([language?.label || bookSelection?.languageCode, sourceLabel(source), chapterTitle].filter(Boolean).join(" • "));
+    setMeta([language?.label || bookSelection?.languageCode, quality, chapterTitle].filter(Boolean).join(" • "));
   }
 
   const { optionsFrom, selectWithArrow, selectFocusTarget, setSelectValue, updateOptionLabel, closeAllCustomSelects,

@@ -1168,13 +1168,26 @@ test("the quality menu and summary adapt when only one audio version can be reac
 test("the technical quality menu shows the fixed label for each codec", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const config = { ...book, debug: { showAllQualities: true }, languages: { en: { sources: {
-    aac: { 96: "sample.m4b" }, mp3: { 128: "sample.mp3" },
+    aac: { 96: "sample.m4b" }, mp3: { 128: "normal.mp3", 160: "high.mp3" },
   } } } };
   const { elements, ready } = await openPlayerPage(config, assert.fail);
   await ready;
   assert.deepEqual(elements.get("qualitySelect").children.map((option) => option.textContent),
-    ["Normal quality", "Legacy High quality"]);
+    ["Normal quality", "Legacy High quality", "Legacy Normal quality"]);
   assert.equal(elements.get("bookMeta").textContent, "en • Normal quality");
+
+  const select = elements.get("qualitySelect");
+  select.value = "mp3-128";
+  select.dispatchEvent(new Event("change"));
+  assert.equal(elements.get("bookMeta").textContent, "en • Legacy Normal quality");
+});
+
+test("the player summary prefixes the label of a single MP3 version with Legacy", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const config = { ...book, languages: { en: { sources: { mp3: { 64: "sample.mp3" } } } } };
+  const { elements, ready } = await openPlayerPage(config, assert.fail);
+  await ready;
+  assert.equal(elements.get("bookMeta").textContent, "en • Legacy Normal");
 });
 
 test("a new chapter edition revalidates a still-fresh HTTP response before saving WebVTT", async (t) => {
