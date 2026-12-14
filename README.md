@@ -166,7 +166,7 @@ Common optional fields:
 - `coverSource`: `file`, `embedded`, `auto`, or `none`; existing configurations with `cover` default to `file`
 - `duration`: duration hint in seconds
 - `cacheVersion`: change this when audio or chapter files are updated, added, or removed
-- `debug.showAllQualities`: show all codec families and technical details
+- `debug.showAllQualities`: show choices across codec families
 
 Example:
 
@@ -310,15 +310,33 @@ Set `chapterSource` to `embedded` for QuickTime or Nero chapters in the selected
 
 Audio loads when you press Play. The player prefers Opus, then AAC, then MP3, based on browser support. If a source fails, it tries another configured source and keeps the listening position when possible. Availability checks help order those attempts.
 
-The quality menu shows labels ranked by the available bitrates for the current codec. A single choice is labeled Normal. Two choices use Data saver and High. Three choices add Normal, and four or more use Very high for the highest bitrate. Set `debug.showAllQualities` to see options across codecs using fixed quality labels based on codec and bitrate.
-
 The player checks codec support and reads saved availability when it first needs a recording in a given language. Switching back to that language reuses its sources. If a quality or language change interrupts a pending seek, the next recording resumes at the requested position once its metadata arrives.
+
+### Quality labels
+
+Each option in **Quality** shows `Label • CODEC • bitrate kb/s`. The summary below the book title shows the same quality label. The codec and bitrate come from the keys in `languages.<code>.sources` in `book.json`. The menu displays the codec in uppercase and translates the label into the interface language. The table uses the English labels.
+
+Each source uses the fixed label for its codec and bitrate, including when it is the only choice. A single option remains visible with the selector disabled. `debug.showAllQualities` includes choices across codec families and uses the same table.
+
+| Codec | Configured bitrate | Fixed label |
+| --- | --- | --- |
+| Opus / AAC | Below 96 kb/s | Low quality |
+| Opus / AAC | 96–127 kb/s | Normal quality |
+| Opus / AAC | 128–255 kb/s | High quality |
+| Opus / AAC | 256 kb/s or higher | Premium quality |
+| MP3 | Below 96 kb/s | Legacy ultra low quality |
+| MP3 | 96–159 kb/s | Legacy Normal quality |
+| MP3 | 160 kb/s or higher | Legacy High quality |
+
+For example, the menu displays `Legacy Normal quality • MP3 • 128 kb/s` for a 128 kb/s MP3 and `Low quality • AAC • 64 kb/s` for a 64 kb/s AAC source.
 
 ## Offline downloads
 
 In **Options**, choose **Download for offline use** to save the current book, language, and quality. Offline downloads need HTTPS (or localhost), browser storage and service-worker support, and same-origin audio served with byte ranges. The server must return `206 Partial Content` with a valid `Content-Range` and total size.
 
 The player keeps one completed download and one unfinished download. It uses the network first while online and falls back to a saved copy that matches the selection. The completed book remains available while a replacement downloads. **Resume download** reuses intact audio when the server confirms the same version. **Cancel** discards the unfinished copy, and **Remove download** deletes the saved book.
+
+Download confirmations and saved or paused download details use the same fixed labels as the quality menu. Existing downloads use the codec and bitrate in their saved source ID to display the current label. An unrecognized source ID displays Normal quality.
 
 On a static host that redirects `index.html` to the player directory, an offline reload uses the cached directory page.
 

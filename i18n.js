@@ -85,10 +85,6 @@ export const UI_STRINGS = {
     qLegacyHigh: "Legacy High quality",
     qLegacyNormal: "Legacy Normal quality",
     qLegacyUltraLow: "Legacy ultra low quality",
-    qDataSaver: "Data saver",
-    qLevelNormal: "Normal",
-    qLevelHigh: "High",
-    qLevelVeryHigh: "Very high",
   
     resetLink: "Reset player",
   
@@ -236,10 +232,6 @@ export const UI_STRINGS = {
     qLegacyHigh: "Legacy høj kvalitet",
     qLegacyNormal: "Legacy normal kvalitet",
     qLegacyUltraLow: "Legacy ultra lav kvalitet",
-    qDataSaver: "Datasparer",
-    qLevelNormal: "Normal",
-    qLevelHigh: "Høj",
-    qLevelVeryHigh: "Meget høj",
   
     resetLink: "Nulstil afspiller",
   
@@ -387,10 +379,6 @@ export const UI_STRINGS = {
     qLegacyHigh: "Legacy høy kvalitet",
     qLegacyNormal: "Legacy normal kvalitet",
     qLegacyUltraLow: "Legacy ultra lav kvalitet",
-    qDataSaver: "Datasparing",
-    qLevelNormal: "Normal",
-    qLevelHigh: "Høy",
-    qLevelVeryHigh: "Svært høy",
   
     resetLink: "Tilbakestill avspiller",
   
@@ -538,10 +526,6 @@ export const UI_STRINGS = {
     qLegacyHigh: "Legacy hög kvalitet",
     qLegacyNormal: "Legacy normal kvalitet",
     qLegacyUltraLow: "Legacy ultra låg kvalitet",
-    qDataSaver: "Datasparläge",
-    qLevelNormal: "Normal",
-    qLevelHigh: "Hög",
-    qLevelVeryHigh: "Mycket hög",
   
     resetLink: "Återställ spelare",
   

@@ -3395,6 +3395,50 @@ async function savedBookFixture(filename = "book.json") {
   return { manager, saved, selected, options, config, configUrl };
 }
 
+test("offline MP3 quality labels use the configured bitrate for old and new downloads", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const baseUrl = "https://example.test/";
+  const configUrl = new URL("media/book/book.json", baseUrl).href;
+  const config = { id: "book", defaultLanguage: "en", title: { en: "Book" }, languages: {
+    en: { label: "English", sources: { mp3: { 128: "normal.mp3", 160: "high.mp3" } } },
+  } };
+  const navigator = navigatorStub();
+  const caches = new MemoryCacheStorage();
+  const audioFetch = rangedFetch(10, { contentType: "audio/mpeg" });
+  const staleLabel = "Legacy High quality · 128 kb/s · MP3";
+  const manager = new OfflineManager({ baseUrl, navigatorObject: navigator, cacheStorage: caches,
+    fetchImpl: (url, request) => url === configUrl ? Response.json(config) : audioFetch(url, request) });
+  await manager.init();
+  const saved = await manager.start({ ...selection(), sourceId: "mp3-128", sourceLabel: staleLabel,
+    sourceUrl: new URL("normal.mp3", configUrl).href, mime: "audio/mpeg", assets: [{ url: configUrl, required: true }] });
+
+  const prompts = [];
+  const { elements, ready } = await openPlayerPage(config, (url, request) =>
+    request.headers?.["x-compact-player-download"] ? audioFetch(url, request) : new Response(null, { status: 200 }), new Map(), {
+    navigator, caches,
+    confirm(message) {
+      prompts.push(message);
+      return true;
+    },
+  });
+  await ready;
+  const quality = elements.get("qualitySelect");
+  quality.value = "mp3-160";
+  quality.dispatchEvent(new Event("change"));
+  assert.match(elements.get("offlineStatus").textContent, /Downloaded: Book • English • Legacy Normal quality •/);
+  const original = await manager.readRecord("active");
+  assert.equal(original.downloadId, saved.downloadId);
+  assert.equal(original.sourceLabel, staleLabel);
+
+  elements.get("optionsBtn").dispatchEvent(new Event("click"));
+  elements.get("offlineDownloadBtn").dispatchEvent(new Event("click"));
+  const control = caches.offlineControl(baseUrl);
+  const updated = await waitForRecord(async () => (await control.read("active"))?.committedRecord?.manifest,
+    (record) => record?.sourceId === "mp3-160");
+  assert.match(prompts.at(-1), /Download Book, English, Legacy High quality \(/);
+  assert.equal(updated.sourceLabel, "Legacy High quality");
+});
+
 test("an unanswered persistence request cannot delay publishing a download", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const navigatorObject = navigatorStub();
@@ -3408,11 +3452,9 @@ test("an unanswered persistence request cannot delay publishing a download", asy
   const notices = [];
   const download = manager.start(selection(), undefined, { onPersistence: (granted) => notices.push(granted) });
   await requested.promise;
-  await settle();
-  t.mock.timers.tick(20_000);
-  const saved = await download;
-  assert.equal(saved.status, "ready");
-  assert.equal(manager.snapshot().active.downloadId, saved.downloadId);
+  const saved = await waitForRecord(() => manager.snapshot().active, (record) => record?.status === "ready");
+  assert.equal(saved?.status, "ready");
+  assert.equal((await download).downloadId, saved.downloadId);
   assert.deepEqual(notices, []);
 
   permission.resolve(false);
@@ -4890,7 +4932,7 @@ test("repairing the saved book preserves the other download's paused percentage"
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const { manager, options, saved, configUrl, config } = await savedBookFixture();
   manager.fetchImpl = rangedFetch(16 * 1024 ** 2, { failSecondChunk: true });
-  await assert.rejects(manager.start({ ...selection(), episodeId: "other", episodeTitle: "Other book", sourceLabel: "64 kb/s · OPUS" }), /connection lost/);
+  await assert.rejects(manager.start({ ...selection(), episodeId: "other", episodeTitle: "Other book", sourceLabel: "Data saver" }), /connection lost/);
   await (await options.cacheStorage.open(saved.cacheName)).delete(configUrl);
   const { elements } = await openPlayerPage(config, assert.fail, new Map(), {
     navigator: options.navigatorObject, caches: options.cacheStorage,
@@ -4901,7 +4943,7 @@ test("repairing the saved book preserves the other download's paused percentage"
   const status = await waitForRecord(() => elements.get("offlineStatus").textContent, (text) => text.startsWith("Downloaded:"));
   assert.equal((await manager.readRecord("active")).downloadId, saved.downloadId);
   assert.equal(progress.value, 50);
-  assert.match(status, /Downloaded: Book.*Other book · English · Normal.*paused at 50%/);
+  assert.match(status, /Downloaded: Book.*Other book · English · Low quality.*paused at 50%/);
   assert.equal(elements.get("offlineDownloadBtn").textContent, "Resume download");
 });
 

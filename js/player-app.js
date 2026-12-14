@@ -3,7 +3,7 @@ import { BookSelection } from "./book-selection.js?v=25";
 import { BookSession } from "./book-session.js?v=25";
 import { AvailabilitySession } from "./availability-session.js?v=25";
 import { createCustomSelects } from "./custom-select.js?v=25";
-import { isMp4Audio } from "./codecs.js?v=25";
+import { isMp4Audio, qualityLabelKey } from "./codecs.js?v=25";
 import { createChapterPanel } from "./chapter-panel.js?v=25";
 import { ChapterSession } from "./chapter-session.js?v=25";
 import { localizedValue, resolveCover } from "./config.js?v=25";
@@ -13,7 +13,7 @@ import { MediaController } from "./media-controller.js?v=25";
 import { createCoverView } from "./cover.js?v=25";
 import { createOfflinePanel } from "./offline-panel.js?v=25";
 import { OfflineDownloadError, OfflineManager } from "./offline.js?v=25";
-import { qualityLabelKeys, visibleSources } from "./source-selection.js?v=25";
+import { visibleSources } from "./source-selection.js?v=25";
 import { SKIP_INTERVALS, skipInterval } from "./preferences.js?v=25";
 import { ProgressWriter } from "./progress-writer.js?v=25";
 import { createResetDialog } from "./reset-dialog.js?v=25";
@@ -89,10 +89,7 @@ export function startPlayer({ window, storage, fetchImpl }) {
   const availability = new AvailabilitySession({
     window, fetchImpl, isOnline,
     openCache: storage.availabilityCache.bind(storage),
-    onChange() {
-      populateQualitySelect();
-      if (media.state !== "error") updateMeta();
-    },
+    onChange: populateQualitySelect,
     onError: (error) => reportError("availability scan", error),
   });
   const chapterPanel = createChapterPanel({
@@ -235,10 +232,8 @@ export function startPlayer({ window, storage, fetchImpl }) {
     return localizedValue(book?.title, bookSelection?.languageCode, book?.id || t("audio"));
   }
 
-  function sourceLabel(source, labels) {
-    if (!source) return "";
-    const keys = labels ?? qualityLabelKeys(qualityOptionsForCurrentLanguage(), book.debug.showAllQualities);
-    return t(keys.get(source.id) || "qLevelNormal");
+  function sourceLabel(source) {
+    return source ? t(qualityLabelKey(source.codec, source.bitrate)) : "";
   }
 
   function currentOfflineSelection() {
@@ -286,10 +281,8 @@ export function startPlayer({ window, storage, fetchImpl }) {
   function updateMeta() {
     const language = book?.languages?.[bookSelection.languageCode];
     const source = bookSelection?.source;
-    const label = sourceLabel(source);
-    const quality = source?.codec === "mp3" && !label.startsWith("Legacy ") ? `Legacy ${label}` : label;
     const chapterTitle = chapters.activeTitle;
-    setMeta([language?.label || bookSelection?.languageCode, quality, chapterTitle].filter(Boolean).join(" • "));
+    setMeta([language?.label || bookSelection?.languageCode, sourceLabel(source), chapterTitle].filter(Boolean).join(" • "));
   }
 
   const { optionsFrom, selectWithArrow, selectFocusTarget, setSelectValue, updateOptionLabel, closeAllCustomSelects,
@@ -326,9 +319,8 @@ export function startPlayer({ window, storage, fetchImpl }) {
 
   function populateQualitySelect() {
     const visible = qualityOptionsForCurrentLanguage();
-    const labels = qualityLabelKeys(visible, book.debug.showAllQualities);
     optionsFrom(els.qualitySelect, visible.map((source) => ({ ...source, value: source.id })), bookSelection.source.id,
-      (source) => sourceLabel(source, labels));
+      (source) => `${sourceLabel(source)} • ${source.codec.toUpperCase()} • ${source.bitrate} kb/s`);
     els.qualitySelect.disabled = uiBusy || !isOnline() || visible.length <= 1;
     syncCustomSelect(els.qualitySelect);
   }

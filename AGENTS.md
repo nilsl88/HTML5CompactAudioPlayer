@@ -77,6 +77,26 @@ All media operations must go through `MediaController`.
 - Initial buffering before the first `playing` event is `loading`. A network warning is reserved for a sustained stall after playback has started.
 - Lazy loading is required: the page starts with `preload="none"` and no audio source.
 
+### Quality labels
+
+Use the configured codec and bitrate from `languages.<code>.sources` in `book.json`. Typical paths are `.webm`, `.ogg`, or `.opus` for `opus`, `.m4a` or `.m4b` for `aac`, and `.mp3` for `mp3`. The file extension supplies MIME hints. The configured codec key determines the label rules.
+
+Show `Label • CODEC • bitrate kb/s` in the Quality selector and share its quality label with the player summary. Use `i18n.js` for localized label text. Keep a single option visible in the disabled selector.
+
+Apply the fixed labels in the Quality selector, the player summary, and offline download text at any choice count. Keep the boundaries in `js/codecs.js`. `debug.showAllQualities` includes choices across codec families and uses the same labels. For saved or paused downloads, resolve the label from the codec and bitrate in `sourceId` at display time and keep the manifest intact. Use Normal quality for an unrecognized source ID.
+
+| Codec | Configured bitrate | Fixed English label |
+| --- | --- | --- |
+| Opus / AAC | Below 96 kb/s | Low quality |
+| Opus / AAC | 96–127 kb/s | Normal quality |
+| Opus / AAC | 128–255 kb/s | High quality |
+| Opus / AAC | 256 kb/s or higher | Premium quality |
+| MP3 | Below 96 kb/s | Legacy ultra low quality |
+| MP3 | 96–159 kb/s | Legacy Normal quality |
+| MP3 | 160 kb/s or higher | Legacy High quality |
+
+For quality label changes, verify 95/96, 127/128, and 255/256 kb/s for Opus/AAC, and 95/96 and 159/160 kb/s for MP3. Check one and multiple choices, both menu modes, and saved downloads. Verify the selected source's label after language switches and codec fallback.
+
 ## Configuration compatibility
 
 Each book has one configuration at `media/<folder>/book.json`; `media/library.json` is the catalog. Use `book`, `normalizeBook`, and `library.books` in application code. Preserve these fields and aliases:

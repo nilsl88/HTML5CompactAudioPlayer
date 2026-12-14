@@ -1,3 +1,4 @@
+import { qualityLabelKey } from "./codecs.js?v=25";
 import { manifestMatchesSelection, sameOfflineSelection } from "./offline-selection.js?v=25";
 import { setText } from "./utils.js?v=25";
 
@@ -18,9 +19,9 @@ export function createOfflinePanel(window, { offline, t, getLocale, getSelection
     return `${new Intl.NumberFormat(getLocale(), { maximumFractionDigits: unit > 1 ? 1 : 0 }).format(amount)} ${units[unit]}`;
   }
 
-  function downloadQuality(manifest) {
-    const label = (manifest.sourceLabel || "").replace(/(?:^| · )\d+ kb\/s · (?:AAC|MP3|OPUS)$/, "");
-    return label || t("qLevelNormal");
+  function downloadQuality(download) {
+    const source = /^(opus|aac|mp3)-([1-9]\d*)$/.exec(download.sourceId);
+    return t(source ? qualityLabelKey(source[1], Number(source[2])) : "qNormal");
   }
 
   function manifestDescription(manifest) {
@@ -152,7 +153,7 @@ export function createOfflinePanel(window, { offline, t, getLocale, getSelection
           if (saved && !sameOfflineSelection(saved, candidate)
             && !window.confirm(t("offlineReplaceConfirm", { book: saved.episodeTitle || saved.episodeId }))) return false;
           return window.confirm(t("offlineConfirm", { book: candidate.episodeTitle, language: candidate.languageLabel,
-            quality: candidate.sourceLabel, size: formatBytes(check.totalSize) }));
+            quality: downloadQuality(candidate), size: formatBytes(check.totalSize) }));
         },
       };
       const ready = staging ? await offline.resume(options) : await offline.start(selection, undefined, options);
