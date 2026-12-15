@@ -1,5 +1,5 @@
-import { SourceFallback } from "./source-selection.js?v=25";
-import { clamp } from "./utils.js?v=25";
+import { SourceFallback } from "./source-selection.js?v=31";
+import { clamp } from "./utils.js?v=31";
 
 class SourceAttempt {
   constructor() {

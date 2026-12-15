@@ -1,7 +1,7 @@
-import { openAvailabilityCache, readAvailabilityCache, clearAvailability } from "./availability-cache.js?v=25";
-import { openChapterCache } from "./chapter-cache.js?v=25";
-import { asRecord, normalizeLanguageTag } from "./utils.js?v=25";
-import { skipInterval } from "./preferences.js?v=25";
+import { openAvailabilityCache, readAvailabilityCache, clearAvailability } from "./availability-cache.js?v=31";
+import { openChapterCache } from "./chapter-cache.js?v=31";
+import { asRecord, normalizeLanguageTag } from "./utils.js?v=31";
+import { skipInterval } from "./preferences.js?v=31";
 
 const SCHEMA_VERSION = 2;
 const UI_FIELDS = ["theme", "fontSize", "uiLanguage", "playbackRate", "volume", "skipSeconds"];

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PlayerStorage } from "../js/storage.js?v=25";
-import { parseWebVtt } from "../js/vtt.js?v=25";
+import { PlayerStorage } from "../js/storage.js?v=31";
+import { parseWebVtt } from "../js/vtt.js?v=31";
 
 class MemoryStorage {
   map = new Map();

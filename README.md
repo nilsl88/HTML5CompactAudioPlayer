@@ -320,15 +320,15 @@ Each source uses the fixed label for its codec and bitrate, including when it is
 
 | Codec | Configured bitrate | Fixed label |
 | --- | --- | --- |
-| Opus / AAC | Below 96 kb/s | Low quality |
-| Opus / AAC | 96–127 kb/s | Normal quality |
+| Opus / AAC | Below 64 kb/s | Low quality |
+| Opus / AAC | 64–127 kb/s | Normal quality |
 | Opus / AAC | 128–255 kb/s | High quality |
 | Opus / AAC | 256 kb/s or higher | Premium quality |
 | MP3 | Below 96 kb/s | Legacy ultra low quality |
 | MP3 | 96–159 kb/s | Legacy Normal quality |
 | MP3 | 160 kb/s or higher | Legacy High quality |
 
-For example, the menu displays `Legacy Normal quality • MP3 • 128 kb/s` for a 128 kb/s MP3 and `Low quality • AAC • 64 kb/s` for a 64 kb/s AAC source.
+The menu displays `Legacy Normal quality • MP3 • 128 kb/s` for a 128 kb/s MP3 and `Normal quality • AAC • 64 kb/s` for a 64 kb/s AAC source.
 
 ## Offline downloads
 

@@ -1,4 +1,4 @@
-import { clamp, formatTime, setText, UNKNOWN_TIME } from "./utils.js?v=25";
+import { clamp, formatTime, setText, UNKNOWN_TIME } from "./utils.js?v=31";
 
 export function createSeekControl({ slider, currentTime, durationTime, t, readPosition, readDuration, onSeek }) {
   let enabled = false;

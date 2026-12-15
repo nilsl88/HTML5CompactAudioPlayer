@@ -1,19 +1,19 @@
-import "./offline-manifest.js?v=25";
-import "./bounded-response.js?v=25";
-import { readBookConfigText } from "./config.js?v=25";
-import { readLibraryText } from "./book-config.js?v=25";
-import { createAbortError, fetchWithRetry } from "./utils.js?v=25";
-import { OfflineBookStore, hasAllChunks, isQuotaError, sameOfflineSelection } from "./offline-book-store.js?v=25";
-import { OfflineDownloadSpace, canResumeTransfer, completedBytes } from "./offline-download-space.js?v=25";
-import { withOfflineLock } from "./offline-lock.js?v=25";
-import { OfflineDownloadError, checkCanceled, downloadChunks, inspectAudioRange, withOfflineDeadline as prepareWithTimeout } from "./offline-transfer.js?v=25";
-import { PlayerWorker, PlayerWorkerSetupTimeout } from "./player-worker.js?v=25";
-import { OfflineDamageRecovery } from "./offline-damage-recovery.js?v=25";
-import { OfflineInventory, sameDownload } from "./offline-inventory.js?v=25";
-import { createOfflinePlayback } from "./offline-playback.js?v=25";
-import { OfflineTabSync } from "./offline-tab-sync.js?v=25";
-import { OfflineWorkerRoutes } from "./offline-worker-routes.js?v=25";
-export { OFFLINE_CHUNK_SIZE, OfflineDownloadError, chunkBounds, parseContentRange } from "./offline-transfer.js?v=25";
+import "./offline-manifest.js?v=31";
+import "./bounded-response.js?v=31";
+import { readBookConfigText } from "./config.js?v=31";
+import { readLibraryText } from "./book-config.js?v=31";
+import { createAbortError, fetchWithRetry } from "./utils.js?v=31";
+import { OfflineBookStore, hasAllChunks, isQuotaError, sameOfflineSelection } from "./offline-book-store.js?v=31";
+import { OfflineDownloadSpace, canResumeTransfer, completedBytes } from "./offline-download-space.js?v=31";
+import { withOfflineLock } from "./offline-lock.js?v=31";
+import { OfflineDownloadError, checkCanceled, downloadChunks, inspectAudioRange, withOfflineDeadline as prepareWithTimeout } from "./offline-transfer.js?v=31";
+import { PlayerWorker, PlayerWorkerSetupTimeout } from "./player-worker.js?v=31";
+import { OfflineDamageRecovery } from "./offline-damage-recovery.js?v=31";
+import { OfflineInventory, sameDownload } from "./offline-inventory.js?v=31";
+import { createOfflinePlayback } from "./offline-playback.js?v=31";
+import { OfflineTabSync } from "./offline-tab-sync.js?v=31";
+import { OfflineWorkerRoutes } from "./offline-worker-routes.js?v=31";
+export { OFFLINE_CHUNK_SIZE, OfflineDownloadError, chunkBounds, parseContentRange } from "./offline-transfer.js?v=31";
 export { completedBytes };
 
 const PREPARATION_TIMEOUT_MS = 20_000;
@@ -29,7 +29,7 @@ const {
   validManifest, offlineMetaUrl, offlineManifestUrl, offlineChunkUrl,
 } = globalThis.CompactPlayerOfflineManifest;
 export { OFFLINE_SCHEMA_VERSION, OFFLINE_META_CACHE, OFFLINE_DOWNLOAD_HEADER, validManifest, offlineMetaUrl, offlineManifestUrl, offlineChunkUrl };
-export { OFFLINE_BOOK_CACHE_PREFIX, sameOfflineSelection, manifestMatchesSelection } from "./offline-book-store.js?v=25";
+export { OFFLINE_BOOK_CACHE_PREFIX, sameOfflineSelection, manifestMatchesSelection } from "./offline-book-store.js?v=31";
 
 const { coverMaxBytes, isHtmlResponse, cancelResponseBody, readResponseBytes, responseWithDecodedBody } = globalThis.CompactPlayerResponse;
 

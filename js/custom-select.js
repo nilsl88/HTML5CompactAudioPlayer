@@ -1,4 +1,4 @@
-import { clearChildren } from "./utils.js?v=25";
+import { clearChildren } from "./utils.js?v=31";
 
 export function createCustomSelects(document, window) {
   const customSelectStates = new Map();

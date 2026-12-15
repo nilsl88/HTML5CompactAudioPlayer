@@ -1,6 +1,6 @@
-import { chooseDefaultSource } from "./source-selection.js?v=25";
-import { matchAudioLanguage } from "./config.js?v=25";
-import { matchesDownloadLanguage, matchesDownloadedSource, sameOfflineBook } from "./offline-selection.js?v=25";
+import { chooseDefaultSource } from "./source-selection.js?v=31";
+import { matchAudioLanguage } from "./config.js?v=31";
+import { matchesDownloadLanguage, matchesDownloadedSource, sameOfflineBook } from "./offline-selection.js?v=31";
 
 function preferredSource(sources, id) {
   return sources.find((source) => source.url && source.id === id && source.availability !== "missing") || chooseDefaultSource(sources);

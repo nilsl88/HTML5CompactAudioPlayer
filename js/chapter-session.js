@@ -1,5 +1,5 @@
-import { loadChapters } from "./chapters.js?v=25";
-import { resolveLanguageAsset } from "./config.js?v=25";
+import { loadChapters } from "./chapters.js?v=31";
+import { resolveLanguageAsset } from "./config.js?v=31";
 
 export class ChapterSession {
   constructor({ fetchImpl, openCache, isOnline = () => globalThis.navigator?.onLine !== false, onStart, onLoaded, onFailure }) {

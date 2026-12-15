@@ -1,5 +1,5 @@
-import { bindDialogDismiss, closeDialog, openDialog } from "./dialogs.js?v=25";
-import { clearChildren, setText } from "./utils.js?v=25";
+import { bindDialogDismiss, closeDialog, openDialog } from "./dialogs.js?v=31";
+import { clearChildren, setText } from "./utils.js?v=31";
 
 export function createResetDialog({ dialog, trigger, title, closeButton, cancelButton, confirmButton, body,
   t, setTooltip, announce, stopPlayer, clearSettings, clearDownloads, reportError, reload }) {

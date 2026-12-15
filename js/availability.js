@@ -1,6 +1,6 @@
-import { createAbortError, fetchWithRetry } from "./utils.js?v=25";
-import "./bounded-response.js?v=25";
-import "./offline-manifest.js?v=25";
+import { createAbortError, fetchWithRetry } from "./utils.js?v=31";
+import "./bounded-response.js?v=31";
+import "./offline-manifest.js?v=31";
 
 const { versionHeader } = globalThis.CompactPlayerOfflineManifest;
 const { isHtmlResponse } = globalThis.CompactPlayerResponse;

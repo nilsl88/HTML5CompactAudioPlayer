@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeBook, normalizeLibrary, resolveCover, resolveLanguageAsset } from "../js/config.js?v=25";
-import { buildFallbackQueue, buildSources, chooseDefaultSource, mimeFor, visibleSources } from "../js/source-selection.js?v=25";
-import { qualityLabelKey } from "../js/codecs.js?v=25";
-import { translateAt } from "../i18n.js?v=25";
+import { normalizeBook, normalizeLibrary, resolveCover, resolveLanguageAsset } from "../js/config.js?v=31";
+import { buildFallbackQueue, buildSources, chooseDefaultSource, mimeFor, visibleSources } from "../js/source-selection.js?v=31";
+import { qualityLabelKey } from "../js/codecs.js?v=31";
+import { translateAt } from "../i18n.js?v=31";
 
 test("normalizes the documented book schema without changing paths", () => {
   const book = normalizeBook({
@@ -98,12 +98,13 @@ test("builds MIME evidence and one visible codec family", () => {
 });
 
 test("quality labels follow the fixed bitrate boundaries for each codec", () => {
-  const bitrates = [95, 96, 127, 128, 159, 160, 255, 256];
+  const bitrates = [62, 63, 64, 95, 96, 127, 128, 159, 160, 255, 256];
   const labelsFor = (codec) => bitrates.map((bitrate) => translateAt("en", qualityLabelKey(codec, bitrate)));
-  const shared = ["Low quality", "Normal quality", "Normal quality", "High quality",
-    "High quality", "High quality", "High quality", "Premium quality"];
-  const legacy = ["Legacy ultra low quality", "Legacy Normal quality", "Legacy Normal quality",
-    "Legacy Normal quality", "Legacy Normal quality", "Legacy High quality", "Legacy High quality", "Legacy High quality"];
+  const shared = ["Low quality", "Low quality", "Normal quality", "Normal quality", "Normal quality", "Normal quality",
+    "High quality", "High quality", "High quality", "High quality", "Premium quality"];
+  const legacy = ["Legacy ultra low quality", "Legacy ultra low quality", "Legacy ultra low quality", "Legacy ultra low quality",
+    "Legacy Normal quality", "Legacy Normal quality", "Legacy Normal quality", "Legacy Normal quality",
+    "Legacy High quality", "Legacy High quality", "Legacy High quality"];
   assert.deepEqual(labelsFor("opus"), shared);
   assert.deepEqual(labelsFor("aac"), shared);
   assert.deepEqual(labelsFor("mp3"), legacy);

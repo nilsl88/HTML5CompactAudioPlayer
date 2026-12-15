@@ -87,15 +87,15 @@ Apply the fixed labels in the Quality selector, the player summary, and offline 
 
 | Codec | Configured bitrate | Fixed English label |
 | --- | --- | --- |
-| Opus / AAC | Below 96 kb/s | Low quality |
-| Opus / AAC | 96–127 kb/s | Normal quality |
+| Opus / AAC | Below 64 kb/s | Low quality |
+| Opus / AAC | 64–127 kb/s | Normal quality |
 | Opus / AAC | 128–255 kb/s | High quality |
 | Opus / AAC | 256 kb/s or higher | Premium quality |
 | MP3 | Below 96 kb/s | Legacy ultra low quality |
 | MP3 | 96–159 kb/s | Legacy Normal quality |
 | MP3 | 160 kb/s or higher | Legacy High quality |
 
-For quality label changes, verify 95/96, 127/128, and 255/256 kb/s for Opus/AAC, and 95/96 and 159/160 kb/s for MP3. Check one and multiple choices, both menu modes, and saved downloads. Verify the selected source's label after language switches and codec fallback.
+For quality label changes, verify 63/64, 127/128, and 255/256 kb/s for Opus/AAC, and 95/96 and 159/160 kb/s for MP3. Check one and multiple choices, both menu modes, and saved downloads. Verify the selected source's label after language switches and codec fallback.
 
 ## Configuration compatibility
 

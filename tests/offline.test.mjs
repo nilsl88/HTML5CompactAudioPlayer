@@ -4,14 +4,14 @@ import assert from "node:assert/strict";
 import vm from "node:vm";
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { BookConfigStore } from "../js/book-config.js?v=25";
-import { inspectAudioRange, downloadChunks } from "../js/offline-transfer.js?v=25";
-import { normalizeLibrary } from "../js/config.js?v=25";
-import { buildSources, chooseDefaultSource } from "../js/source-selection.js?v=25";
+import { BookConfigStore } from "../js/book-config.js?v=31";
+import { inspectAudioRange, downloadChunks } from "../js/offline-transfer.js?v=31";
+import { normalizeLibrary } from "../js/config.js?v=31";
+import { buildSources, chooseDefaultSource } from "../js/source-selection.js?v=31";
 import { deferred, Element, openPlayerPage } from "./player-page.mjs";
-import { createCoverView } from "../js/cover.js?v=25";
-import { createOfflinePanel } from "../js/offline-panel.js?v=25";
-import { loadChapterFile } from "../js/chapters.js?v=25";
+import { createCoverView } from "../js/cover.js?v=31";
+import { createOfflinePanel } from "../js/offline-panel.js?v=31";
+import { loadChapterFile } from "../js/chapters.js?v=31";
 import {
   OFFLINE_META_CACHE,
   OfflineManager,
@@ -23,7 +23,7 @@ import {
   offlineMetaUrl,
   parseContentRange,
   validManifest,
-} from "../js/offline.js?v=25";
+} from "../js/offline.js?v=31";
 
 const { offlineConfigCacheUrl } = globalThis.CompactPlayerOfflineManifest;
 
@@ -239,7 +239,7 @@ test("stalled navigation uses the installed shell or waits for the network until
   const page = new Request(scope + "?book=north");
   Object.defineProperty(page, "mode", { value: "navigate" });
   const module = new Request(scope + "js/config.js");
-  for (const [request, key, content] of [[page, scope + "index.html?v=25", "saved page"], [module, module.url, "saved module"]]) {
+  for (const [request, key, content] of [[page, scope + "index.html?v=31", "saved page"], [module, module.url, "saved module"]]) {
     const server = deferred();
     let signal;
     worker.fetch = (_request, options) => { signal = options?.signal; return server.promise; };
@@ -264,7 +264,7 @@ test("stalled navigation uses the installed shell or waits for the network until
   const uncached = worker.networkFirst(page);
   t.mock.timers.tick(6000);
   await settle();
-  const html = '<link rel="stylesheet" href="./player.css?v=25"><script type="module" src="./player.js?v=25"></script>';
+  const html = '<link rel="stylesheet" href="./player.css?v=31"><script type="module" src="./player.js?v=31"></script>';
   server.resolve(new Response(html));
   assert.equal(await (await uncached).text(), html);
 
@@ -290,7 +290,7 @@ test("navigation preserves missing-page responses and returns cached content onl
   const caches = new MemoryCacheStorage();
   const worker = await workerContext({ caches, self: { registration: { scope }, addEventListener() {} } });
   const shell = await caches.open(vm.runInContext("SHELL_CACHE", worker));
-  await shell.put(scope + "index.html?v=25", new Response("player page"));
+  await shell.put(scope + "index.html?v=31", new Response("player page"));
   await shell.put(scope + "js/config.js", new Response("player module"));
   const manifest = { ...selection(), schemaVersion: 1, status: "ready", downloadId: "one", cacheName: "saved-book",
     totalSize: 10, chunkSize: 10, totalChunks: 1, completed: [0] };
@@ -4731,7 +4731,7 @@ test("an older controlling worker can read a legacy download while the player wa
   assert.equal((await manager.readRecord("active")).downloadId, saved.downloadId);
   assert.equal(cacheStorage.controlRecords.size, 0);
 
-  workers.controller = workerController(baseUrl, "sw.js?v=25");
+  workers.controller = workerController(baseUrl, "sw.js?v=31");
   workers.dispatchEvent(new Event("controllerchange"));
   assert.equal(await manager.worker.supportsOfflineWrites(), true);
   const newBook = await manager.start({ ...selection(), episodeId: "next" });
@@ -4785,7 +4785,7 @@ test("download controls recover after a worker setup timeout when this installat
   for (const failure of ["register timeout", "ready timeout", "storage denied", "registration denied", "controlling worker"]) {
     const deferredSetup = deferred();
     const workers = new EventTarget();
-    const trusted = workerController(baseUrl, "sw.js?v=25");
+    const trusted = workerController(baseUrl, "sw.js?v=31");
     workers.register = async () => {
       if (failure === "registration denied") throw new DOMException("Worker denied", "SecurityError");
       if (failure === "register timeout" || failure === "controlling worker") return deferredSetup.promise;
@@ -4812,7 +4812,7 @@ test("download controls recover after a worker setup timeout when this installat
     assert.equal(row.hidden, failure !== "controlling worker", failure);
     if (failure === "controlling worker") continue;
 
-    const foreign = { scriptURL: "https://example.test/other/sw.js?v=25" };
+    const foreign = { scriptURL: "https://example.test/other/sw.js?v=31" };
     await takeControl(foreign);
     assert.equal(row.hidden, true, "another installation cannot restore download controls");
     workers.controller = trusted;
@@ -4932,7 +4932,7 @@ test("repairing the saved book preserves the other download's paused percentage"
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const { manager, options, saved, configUrl, config } = await savedBookFixture();
   manager.fetchImpl = rangedFetch(16 * 1024 ** 2, { failSecondChunk: true });
-  await assert.rejects(manager.start({ ...selection(), episodeId: "other", episodeTitle: "Other book", sourceLabel: "Data saver" }), /connection lost/);
+  await assert.rejects(manager.start({ ...selection(), episodeId: "other", episodeTitle: "Other book" }), /connection lost/);
   await (await options.cacheStorage.open(saved.cacheName)).delete(configUrl);
   const { elements } = await openPlayerPage(config, assert.fail, new Map(), {
     navigator: options.navigatorObject, caches: options.cacheStorage,
@@ -4943,7 +4943,7 @@ test("repairing the saved book preserves the other download's paused percentage"
   const status = await waitForRecord(() => elements.get("offlineStatus").textContent, (text) => text.startsWith("Downloaded:"));
   assert.equal((await manager.readRecord("active")).downloadId, saved.downloadId);
   assert.equal(progress.value, 50);
-  assert.match(status, /Downloaded: Book.*Other book · English · Low quality.*paused at 50%/);
+  assert.match(status, /Downloaded: Book.*Other book · English · Normal quality.*paused at 50%/);
   assert.equal(elements.get("offlineDownloadBtn").textContent, "Resume download");
 });
 
@@ -5623,7 +5623,7 @@ test("worker registration uses the current version without cached imports", asyn
     navigatorObject: navigator, fetchImpl: async () => new Response(null, { status: 404 }) });
   await manager.init();
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].script.href, "https://example.test/player/sw.js?v=25");
+  assert.equal(calls[0].script.href, "https://example.test/player/sw.js?v=31");
   assert.deepEqual(calls[0].options, { scope: "/player/", updateViaCache: "none" });
 });
 
@@ -6548,7 +6548,7 @@ test("a temporary registration error keeps a compatible worker available and can
   t.mock.method(console, "warn", () => {});
   const { options, saved } = await savedBookFixture();
   const workers = new EventTarget();
-  workers.controller = workerController(options.baseUrl, "sw.js?v=25");
+  workers.controller = workerController(options.baseUrl, "sw.js?v=31");
   let attempts = 0;
   workers.register = async () => {
     if (++attempts === 1) throw new TypeError("Temporary registration failure");
@@ -6586,7 +6586,7 @@ test("damage checks wait for a compatible worker without repeatedly reading the 
   await settle();
   assert.equal(scan.mock.callCount(), 1);
 
-  workers.controller = workerController(options.baseUrl, "sw.js?v=25");
+  workers.controller = workerController(options.baseUrl, "sw.js?v=31");
   workers.dispatchEvent(new Event("controllerchange"));
   for (let attempt = 0; attempt < 20 && manager.damage.pending; attempt++) await settle();
   if (manager.damage.check) await manager.damage.check;
@@ -6609,7 +6609,7 @@ test("a temporary registration failure without a controller can be retried", asy
   await manager.retryWorkerConnection();
   assert.equal(attempts, 2);
   assert.equal(manager.snapshot().supported, false);
-  workers.controller = workerController(options.baseUrl, "sw.js?v=25");
+  workers.controller = workerController(options.baseUrl, "sw.js?v=31");
   workers.dispatchEvent(new Event("controllerchange"));
   for (let i = 0; i < 30 && !manager.snapshot().supported; i++) await settle();
   assert.equal(manager.snapshot().supported, true);
@@ -7059,7 +7059,7 @@ test("an operation ending during a skipped sync queues a fresh cross-tab read", 
 test("removal rechecks worker compatibility after acquiring the write lock", async () => {
   const { manager, options, saved } = await savedBookFixture();
   const workers = options.navigatorObject.serviceWorker;
-  workers.controller = workerController(options.baseUrl, "sw.js?v=25");
+  workers.controller = workerController(options.baseUrl, "sw.js?v=31");
   const requesting = deferred();
   const grant = deferred();
   options.navigatorObject.locks = {
@@ -7080,7 +7080,7 @@ test("removal rechecks worker compatibility after acquiring the write lock", asy
   assert.equal((await manager.readRecord("active")).downloadId, saved.downloadId);
   assert.equal(heldLocks.size, 0);
 
-  workers.controller = workerController(options.baseUrl, "sw.js?v=25");
+  workers.controller = workerController(options.baseUrl, "sw.js?v=31");
   await manager.removeActive();
   assert.equal(await manager.readRecord("active"), null);
 });

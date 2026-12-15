@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { PlayerWorker } from "../js/player-worker.js?v=25";
-import { OfflineWorkerRoutes } from "../js/offline-worker-routes.js?v=25";
+import { PlayerWorker } from "../js/player-worker.js?v=31";
+import { OfflineWorkerRoutes } from "../js/offline-worker-routes.js?v=31";
 
 const baseUrl = "https://example.test/listen/";
 const sourceUrl = baseUrl + "media/book/recording.m4b";

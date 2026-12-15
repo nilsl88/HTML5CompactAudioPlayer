@@ -1,8 +1,8 @@
-import { isMp4Audio } from "./codecs.js?v=25";
-import { fetchWithRetry, metadataRequestCache, readBoundedText } from "./utils.js?v=25";
-import { parseWebVtt } from "./vtt.js?v=25";
-import { loadEmbeddedMp4Chapters } from "./mp4-chapters.js?v=25";
-import "./offline-manifest.js?v=25";
+import { isMp4Audio } from "./codecs.js?v=31";
+import { fetchWithRetry, metadataRequestCache, readBoundedText } from "./utils.js?v=31";
+import { parseWebVtt } from "./vtt.js?v=31";
+import { loadEmbeddedMp4Chapters } from "./mp4-chapters.js?v=31";
+import "./offline-manifest.js?v=31";
 
 const { checkResponseVersion } = globalThis.CompactPlayerOfflineManifest;
 

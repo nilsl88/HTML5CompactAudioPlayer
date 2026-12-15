@@ -1,6 +1,6 @@
-import { manifestMatchesSelection } from "./offline-selection.js?v=25";
-import { checkCanceled, OfflineDownloadError, sameAudioRevision, withOfflineDeadline } from "./offline-transfer.js?v=25";
-import "./offline-manifest.js?v=25";
+import { manifestMatchesSelection } from "./offline-selection.js?v=31";
+import { checkCanceled, OfflineDownloadError, sameAudioRevision, withOfflineDeadline } from "./offline-transfer.js?v=31";
+import "./offline-manifest.js?v=31";
 
 const { chunkByteLength, validManifest } = globalThis.CompactPlayerOfflineManifest;
 const ESTIMATE_TIMEOUT_MS = 750;

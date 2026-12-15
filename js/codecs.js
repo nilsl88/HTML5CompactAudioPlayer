@@ -8,7 +8,7 @@ export const AAC_MIME_TYPES = [
   "audio/mp4",
 ];
 
-const qualityLabels = [[256, "qPremium"], [128, "qHigh"], [96, "qNormal"], [0, "qLow"]];
+const qualityLabels = [[256, "qPremium"], [128, "qHigh"], [64, "qNormal"], [0, "qLow"]];
 const legacyLabels = [[160, "qLegacyHigh"], [96, "qLegacyNormal"], [0, "qLegacyUltraLow"]];
 const oggOpus = ['audio/ogg; codecs="opus"'];
 const formats = {

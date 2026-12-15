@@ -1,4 +1,4 @@
-import { manifestMatchesSelection, sameOfflineBook } from "./offline-selection.js?v=25";
+import { manifestMatchesSelection, sameOfflineBook } from "./offline-selection.js?v=31";
 
 export function createOfflinePlayback({ routes, getActive, isSupported, hasController, waitForPublished }) {
   const coversBook = (saved, episodeId, book) => sameOfflineBook(saved,

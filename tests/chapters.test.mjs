@@ -2,13 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { setImmediate as settle } from "node:timers/promises";
 import { deferred, Element, openPlayerPage } from "./player-page.mjs";
-import { CHAPTER_REQUEST_TIMEOUT_MS, loadChapterFile, loadChapters } from "../js/chapters.js?v=25";
-import { PlayerStorage } from "../js/storage.js?v=25";
-import { decodeMp4ChapterTitle, loadEmbeddedMp4Chapters, loadEmbeddedMp4Cover } from "../js/mp4-chapters.js?v=25";
-import { findAtoms, payload } from "../js/mp4-atoms.js?v=25";
-import { RangeReader, MP4_METADATA_MAX_REQUESTS } from "../js/mp4-metadata.js?v=25";
-import { createCoverView } from "../js/cover.js?v=25";
-import { ChapterSession } from "../js/chapter-session.js?v=25";
+import { CHAPTER_REQUEST_TIMEOUT_MS, loadChapterFile, loadChapters } from "../js/chapters.js?v=31";
+import { PlayerStorage } from "../js/storage.js?v=31";
+import { decodeMp4ChapterTitle, loadEmbeddedMp4Chapters, loadEmbeddedMp4Cover } from "../js/mp4-chapters.js?v=31";
+import { findAtoms, payload } from "../js/mp4-atoms.js?v=31";
+import { RangeReader, MP4_METADATA_MAX_REQUESTS } from "../js/mp4-metadata.js?v=31";
+import { createCoverView } from "../js/cover.js?v=31";
+import { ChapterSession } from "../js/chapter-session.js?v=31";
 
 test("reconnect retries WebVTT after an in-flight request falls back to visible embedded cues", async () => {
   const previous = deferred();
