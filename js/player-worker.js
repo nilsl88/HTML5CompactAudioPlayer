@@ -1,5 +1,5 @@
-import "./offline-manifest.js?v=25";
-import { isPlayerServiceWorker } from "./utils.js?v=25";
+import "./offline-manifest.js?v=31";
+import { isPlayerServiceWorker } from "./utils.js?v=31";
 
 const { journalVersion } = globalThis.CompactPlayerOfflineManifest;
 const CAPABILITIES = "compact-player-worker-capabilities";
@@ -48,7 +48,7 @@ export class PlayerWorker {
   constructor({ baseUrl, navigatorObject, scriptName, releaseSequence }) {
     this.baseUrl = baseUrl;
     this.navigator = navigatorObject;
-    this.script = new URL("sw.js?v=25", this.baseUrl);
+    this.script = new URL("sw.js?v=31", this.baseUrl);
     this.releaseId = /^sw-([a-f0-9]{64})\.js$/.exec(scriptName || "")?.[1];
     if (this.releaseId) this.script = new URL(scriptName, this.baseUrl);
     this.releaseSequence = Number(releaseSequence) || 0;

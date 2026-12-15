@@ -1,7 +1,7 @@
-import { parseContentRange } from "./http-range.js?v=25";
-import "./offline-manifest.js?v=25";
-import "./bounded-response.js?v=25";
-import { createAbortError } from "./utils.js?v=25";
+import { parseContentRange } from "./http-range.js?v=31";
+import "./offline-manifest.js?v=31";
+import "./bounded-response.js?v=31";
+import { createAbortError } from "./utils.js?v=31";
 
 const { audioMimeType, strongETag, strongLastModified, downloadHeader: OFFLINE_DOWNLOAD_HEADER,
   maxChunkBytes, chunkStartHeader, chunkEndHeader, chunkDigest, chunkDigestHeader } = globalThis.CompactPlayerOfflineManifest;

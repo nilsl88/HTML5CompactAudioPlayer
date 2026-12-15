@@ -1,8 +1,8 @@
-import "./offline-manifest.js?v=25";
-import "./bounded-response.js?v=25";
-import { responseJson } from "./offline-journal.js?v=25";
-import { sameOfflineSelection } from "./offline-selection.js?v=25";
-import { checkCanceled, OfflineDownloadError, withOfflineDeadline } from "./offline-transfer.js?v=25";
+import "./offline-manifest.js?v=31";
+import "./bounded-response.js?v=31";
+import { responseJson } from "./offline-journal.js?v=31";
+import { sameOfflineSelection } from "./offline-selection.js?v=31";
+import { checkCanceled, OfflineDownloadError, withOfflineDeadline } from "./offline-transfer.js?v=31";
 
 const { validManifest, offlineMetaUrl, offlineManifestUrl, offlineChunkUrl, damagedChunkUrl, confirmedChunkUrl,
   damageVersionHeader, chunkByteLength, requiredConfigUrl, chunkReadTimeoutMs, readVerifiedChunk,

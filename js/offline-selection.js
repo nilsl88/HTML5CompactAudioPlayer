@@ -1,7 +1,7 @@
-import { parseBookConfig } from "./config.js?v=25";
-import { buildSources } from "./source-selection.js?v=25";
-import { normalizeLanguageTag } from "./utils.js?v=25";
-import "./offline-manifest.js?v=25";
+import { parseBookConfig } from "./config.js?v=31";
+import { buildSources } from "./source-selection.js?v=31";
+import { normalizeLanguageTag } from "./utils.js?v=31";
+import "./offline-manifest.js?v=31";
 
 const { validManifest } = globalThis.CompactPlayerOfflineManifest;
 

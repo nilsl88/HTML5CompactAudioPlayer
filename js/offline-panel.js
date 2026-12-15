@@ -1,6 +1,6 @@
-import { qualityLabelKey } from "./codecs.js?v=25";
-import { manifestMatchesSelection, sameOfflineSelection } from "./offline-selection.js?v=25";
-import { setText } from "./utils.js?v=25";
+import { qualityLabelKey } from "./codecs.js?v=31";
+import { manifestMatchesSelection, sameOfflineSelection } from "./offline-selection.js?v=31";
+import { setText } from "./utils.js?v=31";
 
 export function createOfflinePanel(window, { offline, t, getLocale, getSelection, isOnline,
   waitForPriority, onRepair, reportError, showToast }) {

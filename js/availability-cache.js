@@ -1,4 +1,4 @@
-import { asRecord } from "./utils.js?v=25";
+import { asRecord } from "./utils.js?v=31";
 
 const AVAILABILITY_TTL = 7 * 86400000;
 

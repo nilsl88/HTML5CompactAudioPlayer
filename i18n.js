@@ -1,4 +1,4 @@
-import { normalizeLanguageTag } from "./js/utils.js?v=25";
+import { normalizeLanguageTag } from "./js/utils.js?v=31";
 
 export const UI_STRINGS = {
   en: {

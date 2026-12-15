@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { setImmediate as settle } from "node:timers/promises";
-import { BookSession } from "../js/book-session.js?v=25";
+import { BookSession } from "../js/book-session.js?v=31";
 
 test("a new book invalidates the earlier load without clearing the new controller", () => {
   const session = new BookSession();

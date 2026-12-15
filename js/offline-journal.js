@@ -1,6 +1,6 @@
-import "./offline-manifest.js?v=25";
-import { readBoundedText } from "./utils.js?v=25";
-import { checkCanceled, OfflineDownloadError, withOfflineDeadline } from "./offline-transfer.js?v=25";
+import "./offline-manifest.js?v=31";
+import { readBoundedText } from "./utils.js?v=31";
+import { checkCanceled, OfflineDownloadError, withOfflineDeadline } from "./offline-transfer.js?v=31";
 
 const { activeCandidatePrefix, offlineControl, offlineMetaUrl, readActiveState, schemaVersion } = globalThis.CompactPlayerOfflineManifest;
 const ACTIVE_WRITE_TIMEOUT_MS = 20_000;

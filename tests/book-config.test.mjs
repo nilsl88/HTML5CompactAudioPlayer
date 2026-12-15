@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { deferred, openPlayerPage } from "./player-page.mjs";
-import { BookConfigStore, queryBookId } from "../js/book-config.js?v=25";
-import { normalizeLibrary, resolveCover, resolveLanguageAsset } from "../js/config.js?v=25";
+import { BookConfigStore, queryBookId } from "../js/book-config.js?v=31";
+import { normalizeLibrary, resolveCover, resolveLanguageAsset } from "../js/config.js?v=31";
 
 const baseUrl = "https://example.test/";
 const configuration = (id = "one") => ({
@@ -348,7 +348,7 @@ test("a stale cancelled book load cannot overwrite a newer selection", async (t)
 });
 
 test("an oversized streamed catalog is rejected before the whole response is read", async () => {
-  const { fetchLibraryCatalog } = await import("../js/book-config.js?v=25");
+  const { fetchLibraryCatalog } = await import("../js/book-config.js?v=31");
   let reads = 0;
   let cancelled = false;
   const fetch = () => new Response(new ReadableStream({

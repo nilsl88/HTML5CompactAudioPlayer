@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { setImmediate as settle } from "node:timers/promises";
 import { deferred, Element, openPlayerPage } from "./player-page.mjs";
-import { createCoverView } from "../js/cover.js?v=25";
+import { createCoverView } from "../js/cover.js?v=31";
 
 test("a cover started online retries if reconnect arrives before its failed response", async (t) => {
   const image = new Element();

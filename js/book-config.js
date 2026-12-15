@@ -1,7 +1,7 @@
-import { normalizeLibrary, parseBookConfig, parseJson, readBookConfigText } from "./config.js?v=25";
-export { validateOfflineBookConfig } from "./offline-selection.js?v=25";
-import { createAbortError, fetchTextWithRetry, fetchWithRetry, readBoundedText } from "./utils.js?v=25";
-import "./offline-manifest.js?v=25";
+import { normalizeLibrary, parseBookConfig, parseJson, readBookConfigText } from "./config.js?v=31";
+export { validateOfflineBookConfig } from "./offline-selection.js?v=31";
+import { createAbortError, fetchTextWithRetry, fetchWithRetry, readBoundedText } from "./utils.js?v=31";
+import "./offline-manifest.js?v=31";
 
 const { versionHeader, networkStatusHeader } = globalThis.CompactPlayerOfflineManifest;
 const MAX_CACHED_CONFIGS = 24;

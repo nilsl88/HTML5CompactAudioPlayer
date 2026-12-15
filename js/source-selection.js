@@ -1,6 +1,6 @@
-import { CODECS, extensionFromPath, mimeCandidatesFor } from "./codecs.js?v=25";
-import { resolveLanguageAsset } from "./config.js?v=25";
-export { AAC_MIME_TYPES, extensionFromPath, mimeFor, mimeCandidatesFor } from "./codecs.js?v=25";
+import { CODECS, extensionFromPath, mimeCandidatesFor } from "./codecs.js?v=31";
+import { resolveLanguageAsset } from "./config.js?v=31";
+export { AAC_MIME_TYPES, extensionFromPath, mimeFor, mimeCandidatesFor } from "./codecs.js?v=31";
 
 export const CODEC_PREFERENCE = [...CODECS];
 

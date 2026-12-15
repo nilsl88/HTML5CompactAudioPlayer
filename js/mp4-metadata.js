@@ -1,8 +1,8 @@
-import { parseContentRange } from "./http-range.js?v=25";
-import { findTopLevelAtom } from "./mp4-atoms.js?v=25";
-import { createAbortError, fetchWithRetry, metadataRequestCache } from "./utils.js?v=25";
-import { withOfflineDeadline } from "./offline-transfer.js?v=25";
-import "./offline-manifest.js?v=25";
+import { parseContentRange } from "./http-range.js?v=31";
+import { findTopLevelAtom } from "./mp4-atoms.js?v=31";
+import { createAbortError, fetchWithRetry, metadataRequestCache } from "./utils.js?v=31";
+import { withOfflineDeadline } from "./offline-transfer.js?v=31";
+import "./offline-manifest.js?v=31";
 
 const { checkResponseVersion, strongETag, strongLastModified } = globalThis.CompactPlayerOfflineManifest;
 

@@ -1,8 +1,8 @@
-import { resolveCover } from "./config.js?v=25";
-import { loadEmbeddedMp4Cover } from "./mp4-chapters.js?v=25";
-import { fetchWithRetry } from "./utils.js?v=25";
-import "./offline-manifest.js?v=25";
-import "./bounded-response.js?v=25";
+import { resolveCover } from "./config.js?v=31";
+import { loadEmbeddedMp4Cover } from "./mp4-chapters.js?v=31";
+import { fetchWithRetry } from "./utils.js?v=31";
+import "./offline-manifest.js?v=31";
+import "./bounded-response.js?v=31";
 
 const COVER_TIMEOUT_MS = 8000;
 const { coverMaxBytes, readResponseBytes } = globalThis.CompactPlayerResponse;

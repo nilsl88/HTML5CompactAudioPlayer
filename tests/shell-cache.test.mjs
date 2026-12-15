@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { webcrypto } from "node:crypto";
-import { isPlayerServiceWorker } from "../js/utils.js?v=25";
+import { isPlayerServiceWorker } from "../js/utils.js?v=31";
 
 const run = promisify(execFile);
 const sourceWorker = new URL("../sw.js", import.meta.url);
@@ -98,10 +98,10 @@ function predecessorEntries(scope, marker, id, { missing } = {}) {
 
 test("both old and versioned player workers are recognized only in their own installation", () => {
   const base = "https://example.test/player/";
-  for (const scriptURL of [base + "sw.js", base + "sw.js?v=25"]) {
+  for (const scriptURL of [base + "sw.js", base + "sw.js?v=31"]) {
     assert.equal(isPlayerServiceWorker({ scriptURL }, base), true);
   }
-  for (const scriptURL of ["https://other.test/player/sw.js?v=25", "https://example.test/other/sw.js?v=25", "invalid"]) {
+  for (const scriptURL of ["https://other.test/player/sw.js?v=31", "https://example.test/other/sw.js?v=31", "invalid"]) {
     assert.equal(isPlayerServiceWorker({ scriptURL }, base), false);
   }
   assert.equal(isPlayerServiceWorker(null, base), false);

@@ -1,15 +1,15 @@
 import test from "node:test";
 import { setImmediate as settle } from "node:timers/promises";
 import assert from "node:assert/strict";
-import { createCustomSelects } from "../js/custom-select.js?v=25";
-import { createChapterPanel } from "../js/chapter-panel.js?v=25";
-import { openDialog, closeDialog, openPanel, closePanel } from "../js/dialogs.js?v=25";
+import { createCustomSelects } from "../js/custom-select.js?v=31";
+import { createChapterPanel } from "../js/chapter-panel.js?v=31";
+import { openDialog, closeDialog, openPanel, closePanel } from "../js/dialogs.js?v=31";
 import { deferred, Element, openPlayerPage } from "./player-page.mjs";
-import { OfflineManager } from "../js/offline.js?v=25";
-import { sameOfflineSelection, validateOfflineBookConfig } from "../js/offline-selection.js?v=25";
-import { BookSelection } from "../js/book-selection.js?v=25";
-import { normalizeBook } from "../js/config.js?v=25";
-import { buildSources } from "../js/source-selection.js?v=25";
+import { OfflineManager } from "../js/offline.js?v=31";
+import { sameOfflineSelection, validateOfflineBookConfig } from "../js/offline-selection.js?v=31";
+import { BookSelection } from "../js/book-selection.js?v=31";
+import { normalizeBook } from "../js/config.js?v=31";
+import { buildSources } from "../js/source-selection.js?v=31";
 
 const book = {
   id: "sample", defaultLanguage: "en", title: { en: "Sample audiobook" },
@@ -1134,7 +1134,7 @@ test("the quality menu follows the codec that plays after fallback", async (t) =
   const menu = () => qualities.children.map((option) => option.value);
   const labels = () => qualities.children.map((option) => option.textContent);
   assert.deepEqual(menu(), ["opus-128", "opus-64"]);
-  assert.deepEqual(labels(), ["High quality • OPUS • 128 kb/s", "Low quality • OPUS • 64 kb/s"]);
+  assert.deepEqual(labels(), ["High quality • OPUS • 128 kb/s", "Normal quality • OPUS • 64 kb/s"]);
 
   audio.play = async () => {
     if (audio.src.endsWith(".webm")) throw new DOMException("Cannot decode Opus", "NotSupportedError");
@@ -1144,7 +1144,7 @@ test("the quality menu follows the codec that plays after fallback", async (t) =
   await settle();
   assert.match(audio.src, /high\.m4b$/);
   assert.deepEqual(menu(), ["aac-96", "aac-64"]);
-  assert.deepEqual(labels(), ["Normal quality • AAC • 96 kb/s", "Low quality • AAC • 64 kb/s"]);
+  assert.deepEqual(labels(), ["Normal quality • AAC • 96 kb/s", "Normal quality • AAC • 64 kb/s"]);
   assert.equal(qualities.children.find((option) => option.selected)?.value, "aac-96");
 });
 
@@ -1158,7 +1158,7 @@ test("the quality label stays fixed when only one audio version can be reached",
   const select = elements.get("qualitySelect");
   const meta = elements.get("bookMeta");
   const labels = () => select.children.map((option) => option.textContent);
-  assert.deepEqual(labels(), ["High quality • AAC • 128 kb/s", "Low quality • AAC • 64 kb/s"]);
+  assert.deepEqual(labels(), ["High quality • AAC • 128 kb/s", "Normal quality • AAC • 64 kb/s"]);
   assert.equal(meta.textContent, "en • High quality");
 
   elements.get("optionsBtn").dispatchEvent(new Event("click"));

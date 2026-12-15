@@ -1,6 +1,6 @@
 import { setImmediate as settle } from "node:timers/promises";
-import { startPlayer } from "../js/player-app.js?v=25";
-import { PlayerStorage } from "../js/storage.js?v=25";
+import { startPlayer } from "../js/player-app.js?v=31";
+import { PlayerStorage } from "../js/storage.js?v=31";
 
 export function deferred() {
   let resolve;

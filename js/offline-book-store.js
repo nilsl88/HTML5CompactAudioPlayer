@@ -1,12 +1,12 @@
-import "./offline-manifest.js?v=25";
-import "./bounded-response.js?v=25";
-import { OfflineBookInspector, repairedManifest, readForVerification, sameDownload, useRecordedMetadata } from "./offline-inventory.js?v=25";
-export { hasAllChunks } from "./offline-inventory.js?v=25";
-import { readBookConfigText } from "./config.js?v=25";
-import { OfflineJournal, createRecordId, jsonResponse, responseJson } from "./offline-journal.js?v=25";
-import { sameOfflineSelection, validateOfflineBookConfig } from "./offline-selection.js?v=25";
-export { sameOfflineSelection, manifestMatchesSelection } from "./offline-selection.js?v=25";
-import { OFFLINE_CHUNK_SIZE, OfflineDownloadError, checkCanceled, withOfflineDeadline } from "./offline-transfer.js?v=25";
+import "./offline-manifest.js?v=31";
+import "./bounded-response.js?v=31";
+import { OfflineBookInspector, repairedManifest, readForVerification, sameDownload, useRecordedMetadata } from "./offline-inventory.js?v=31";
+export { hasAllChunks } from "./offline-inventory.js?v=31";
+import { readBookConfigText } from "./config.js?v=31";
+import { OfflineJournal, createRecordId, jsonResponse, responseJson } from "./offline-journal.js?v=31";
+import { sameOfflineSelection, validateOfflineBookConfig } from "./offline-selection.js?v=31";
+export { sameOfflineSelection, manifestMatchesSelection } from "./offline-selection.js?v=31";
+import { OFFLINE_CHUNK_SIZE, OfflineDownloadError, checkCanceled, withOfflineDeadline } from "./offline-transfer.js?v=31";
 
 const { validManifest, audioMimeType, metaCache: OFFLINE_META_CACHE, schemaVersion: OFFLINE_SCHEMA_VERSION,
   offlineMetaUrl, offlineManifestUrl, offlineChunkUrl, damageVersionHeader, chunkByteLength,

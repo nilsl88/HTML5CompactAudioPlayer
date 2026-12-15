@@ -1,5 +1,5 @@
-import { normalizeLanguageTag, readBoundedText, safeUrl } from "./utils.js?v=25";
-import { CODECS } from "./codecs.js?v=25";
+import { normalizeLanguageTag, readBoundedText, safeUrl } from "./utils.js?v=31";
+import { CODECS } from "./codecs.js?v=31";
 
 export { CODECS, readBoundedText };
 

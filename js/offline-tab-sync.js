@@ -1,5 +1,5 @@
-import { withOfflineLock } from "./offline-lock.js?v=25";
-import { checkCanceled, OfflineDownloadError, withOfflineDeadline } from "./offline-transfer.js?v=25";
+import { withOfflineLock } from "./offline-lock.js?v=31";
+import { checkCanceled, OfflineDownloadError, withOfflineDeadline } from "./offline-transfer.js?v=31";
 
 const PUBLISHED_DOWNLOAD_CHANGED = "published-download-changed";
 const SYNC_TIMEOUT_MS = 3000;

@@ -1,5 +1,5 @@
-import "./offline-manifest.js?v=25";
-import { withOfflineDeadline } from "./offline-transfer.js?v=25";
+import "./offline-manifest.js?v=31";
+import { withOfflineDeadline } from "./offline-transfer.js?v=31";
 
 const { offlineMetaUrl, versionHeader, versionHeaderValue, bookHeader, bookHeaderValue } = globalThis.CompactPlayerOfflineManifest;
 const PROBE_TIMEOUT_MS = 750;

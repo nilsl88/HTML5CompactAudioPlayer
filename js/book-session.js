@@ -1,5 +1,5 @@
-import { BookConfigStore, fetchLibraryCatalog, queryBookId } from "./book-config.js?v=25";
-import { normalizeLibrary } from "./config.js?v=25";
+import { BookConfigStore, fetchLibraryCatalog, queryBookId } from "./book-config.js?v=31";
+import { normalizeLibrary } from "./config.js?v=31";
 
 export class BookSession {
   constructor({ baseUrl, fetchImpl, isOnline, waitForOffline, readDownload, searchParams, lastBookId, view = {} } = {}) {

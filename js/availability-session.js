@@ -1,5 +1,5 @@
-import { scanSources } from "./availability.js?v=25";
-import { buildSources } from "./source-selection.js?v=25";
+import { scanSources } from "./availability.js?v=31";
+import { buildSources } from "./source-selection.js?v=31";
 
 class BookSources {
   constructor(languages, audio, cache) {
